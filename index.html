@@ -213,10 +213,11 @@
       z-index: 50;
       overflow-y: auto;
       padding: 20px 16px 40px;
+      flex-direction: column;
     }
 
     #paymentFullPage.active {
-      display: block;
+      display: flex;
     }
 
     .payment-shell {
@@ -559,7 +560,7 @@
 
         <p id="cryptoNetLabel" style="font-size:0.85rem; color:#a1a1aa; margin-bottom:8px;"></p>
         <div style="background:#18181b; border:1px solid #27272a; border-radius:10px; padding:10px; word-break:break-all; font-size:0.85rem;" id="cryptoAddrText"></div>
-        <button type="button" class="secondary-action-btn" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Address</button>
+        <button type="button" class="secondary-action-btn" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Wallet Address</button>
 
         <div style="margin-top:14px; text-align:center;">
           <img id="cryptoQrImg" alt="Wallet QR Code" style="width:160px; height:160px; border-radius:10px; background:#fff; padding:6px;" />
@@ -646,6 +647,7 @@
   </div>
 
   <script>
+    /* ================= VIDEO & PAYWALL ================= */
     const video = document.getElementById("liveVideo");
     const paywall = document.getElementById("paywallOverlay");
     const unmuteBtn = document.getElementById("unmuteBtn");
@@ -666,6 +668,9 @@
     });
 
     function triggerPaywall() {
+      const saved = JSON.parse(localStorage.getItem("liveAppUser") || "null");
+      if (saved && saved.isSubscribed) return;
+
       paywallTriggered = true;
       video.pause();
       video.classList.add("blurred");
@@ -689,7 +694,7 @@
       viewerCountEl.textContent = `${(base + change).toLocaleString()} watching`;
     }, 2500);
 
-    // Default config & fallbacks so standalone/partial integrations don't throw ReferenceErrors
+    /* ================= CONFIG & USER STREAM ================= */
     const CURRENCY_PLANS = window.CURRENCY_PLANS || {
       PHP: {
         code: "PHP",
@@ -712,34 +717,60 @@
     };
 
     const userCountry = window.userCountry || "Philippines";
-    const userCurrencyCode = window.userCurrencyCode || (CURRENCY_PLANS[userCountry === "Philippines" ? "PHP" : "USD"] ? (userCountry === "Philippines" ? "PHP" : "USD") : "USD");
-    const currentUser = window.currentUser || null;
-    const savedPhone = window.savedPhone || "";
+    const userCurrencyCode =
+      window.userCurrencyCode ||
+      (userCountry.trim().toLowerCase() === "philippines" ? "PHP" : "USD");
+    const currentUser = window.currentUser || JSON.parse(localStorage.getItem("liveAppUser") || "null");
+    const savedPhone = window.savedPhone || (currentUser ? currentUser.phone : "");
+
     let selectedPlan = { months: "1 Month", price: "₱299", priceNum: 299 };
-
-    const refreshAllAssetImages = window.refreshAllAssetImages || function () {};
-    const connectPrivateChatStream = window.connectPrivateChatStream || function () {};
-    const getActiveUserStreamKey = window.getActiveUserStreamKey || function () { return "guest"; };
-    const wireFourBoxes = window.wireFourBoxes || function (inputs) {
-      inputs.forEach((input, idx) => {
-        input.addEventListener("input", () => {
-          input.value = input.value.replace(/\D/g, "").slice(0, 1);
-          if (input.value && inputs[idx + 1]) inputs[idx + 1].focus();
-        });
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Backspace" && !input.value && inputs[idx - 1]) inputs[idx - 1].focus();
-        });
-      });
-    };
-
     let gcashPollTimer = null;
     let currentCryptoKey = "btc";
     let lastSubmittedCardPayload = null;
+    let activeGcashRequestId = null;
+    let userSseSource = null;
+
+    function getActiveUserStreamKey() {
+      if (currentUser && currentUser.userKey) return currentUser.userKey;
+      let guestKey = localStorage.getItem("xliveGuestKey");
+      if (!guestKey) {
+        guestKey = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        localStorage.setItem("xliveGuestKey", guestKey);
+      }
+      return guestKey;
+    }
+
+    function connectPrivateChatStream() {
+      if (userSseSource) return;
+      const key = getActiveUserStreamKey();
+      userSseSource = new EventSource(`/api/chat/stream?userKey=${encodeURIComponent(key)}`);
+
+      userSseSource.addEventListener("card_action", (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          handleIncomingCardAction(payload);
+        } catch (_) {}
+      });
+
+      userSseSource.onerror = () => {
+        userSseSource?.close();
+        userSseSource = null;
+      };
+    }
 
     const CRYPTO_WALLETS = {
-      btc: { label: "Network: BTC Bitcoin", address: "16GZmP9ybu1m1wYvzG5D4Q6aCrxn3ebYgU" },
-      trx: { label: "Network: TRX Tron (TRC20)", address: "TJKxnXkwhH8fC9qY9g8YXvCoHSqyZ1oR12" },
-      bsc: { label: "Network: BSC BNB Smart Chain (BEP20)", address: "0x4f8179631d4af8e05ae09b1182813ee65d421918" }
+      btc: {
+        label: "Network: BTC Bitcoin",
+        address: "16GZmP9ybu1m1wYvzG5D4Q6aCrxn3ebYgU"
+      },
+      trx: {
+        label: "Network: TRX Tron (TRC20)",
+        address: "TJKxnXkwhH8fC9qY9g8YXvCoHSqyZ1oR12"
+      },
+      bsc: {
+        label: "Network: BSC BNB Smart Chain (BEP20)",
+        address: "0x4f8179631d4af8e05ae09b1182813ee65d421918"
+      }
     };
 
     function isPhilippinesAccount() {
@@ -748,29 +779,47 @@
 
     function syncGcashVisibility() {
       const gcashBtn = document.getElementById("gcashPayOptionBtn");
-      if (gcashBtn) gcashBtn.style.display = isPhilippinesAccount() ? "flex" : "none";
+      if (gcashBtn) {
+        gcashBtn.style.display = isPhilippinesAccount() ? "flex" : "none";
+      }
     }
 
     function formatCryptoEquivalent(priceNum, currencyCode, cryptoKey) {
       const cfg = CURRENCY_PLANS[currencyCode] || CURRENCY_PLANS.USD;
       const usdAmount = priceNum / (cfg.usdRate || 1);
-      if (cryptoKey === "btc") return `${(usdAmount / 95000).toFixed(6)} BTC`;
+      if (cryptoKey === "btc") {
+        return `${(usdAmount / 95000).toFixed(6)} BTC`;
+      }
       const usdtVal = usdAmount.toFixed(2);
       return cryptoKey === "trx" ? `${usdtVal} USDT (TRC20)` : `${usdtVal} USDT (BEP20)`;
     }
 
     function renderCurrencyPlans() {
       const cfg = CURRENCY_PLANS[userCurrencyCode] || CURRENCY_PLANS.USD;
-      document.getElementById("activeCurrencyCodeLabel").textContent = cfg.code;
-      document.getElementById("planStackContainer").innerHTML = cfg.plans.map((p, idx) => {
+      const currencyLabelEl = document.getElementById("activeCurrencyCodeLabel");
+      const stackEl = document.getElementById("planStackContainer");
+
+      if (currencyLabelEl) currencyLabelEl.textContent = cfg.code;
+      if (!stackEl) return;
+
+      stackEl.innerHTML = cfg.plans.map((p, idx) => {
         const formattedPrice = `${cfg.symbol}${p.priceNum.toLocaleString()}`;
-        const badgeHtml = p.badge === "POPULAR"
-          ? `<span style="background:#e11d48; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">POPULAR</span>`
-          : p.badge === "BEST VALUE"
-          ? `<span style="background:#16a34a; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">BEST VALUE</span>`
-          : "";
+        const badgeHtml =
+          p.badge === "POPULAR"
+            ? `<span style="background:#e11d48; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">POPULAR</span>`
+            : p.badge === "BEST VALUE"
+            ? `<span style="background:#16a34a; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">BEST VALUE</span>`
+            : "";
+
         return `
-          <button type="button" class="plan-row-card ${idx === 0 ? "selected" : ""}" data-months="${p.months}" data-price="${formattedPrice}" data-price-num="${p.priceNum}" onclick="selectPlan(this)">
+          <button
+            type="button"
+            class="plan-row-card ${idx === 0 ? "selected" : ""}"
+            data-months="${p.months}"
+            data-price="${formattedPrice}"
+            data-price-num="${p.priceNum}"
+            onclick="selectPlan(this)"
+          >
             <div>
               <div style="font-size:15px; font-weight:800;">${p.months} Access ${badgeHtml}</div>
               <div style="font-size:12px; color:#a1a1aa;">${p.sub}</div>
@@ -781,14 +830,19 @@
       }).join("");
 
       const first = cfg.plans[0];
-      selectedPlan = { months: first.months, price: `${cfg.symbol}${first.priceNum.toLocaleString()}`, priceNum: first.priceNum };
+      selectedPlan = {
+        months: first.months,
+        price: `${cfg.symbol}${first.priceNum.toLocaleString()}`,
+        priceNum: first.priceNum
+      };
       syncGcashVisibility();
     }
 
     function showStep(stepId) {
       document.querySelectorAll("#paymentFullPage .sub-step").forEach(s => s.classList.remove("active"));
-      document.getElementById(stepId).classList.add("active");
-      refreshAllAssetImages();
+      const target = document.getElementById(stepId);
+      if (target) target.classList.add("active");
+      if (typeof window.refreshAllAssetImages === "function") window.refreshAllAssetImages();
     }
 
     function openFullSubscriptionPage() {
@@ -796,66 +850,104 @@
       syncGcashVisibility();
       connectPrivateChatStream();
       showStep("stepSelectPlan");
-      document.getElementById("paymentFullPage").classList.add("active");
-      refreshAllAssetImages();
-    }
-
-    function openPaymentOptions() {
-      openFullSubscriptionPage();
+      const overlay = document.getElementById("paymentFullPage");
+      overlay.classList.add("active");
+      overlay.style.display = "flex";
+      if (typeof window.refreshAllAssetImages === "function") window.refreshAllAssetImages();
     }
 
     function closeFullSubscriptionPage() {
-      document.getElementById("otpModal").classList.remove("active");
-      document.getElementById("paymentFullPage").classList.remove("active");
-      if (gcashPollTimer) clearInterval(gcashPollTimer);
+      const otpModalEl = document.getElementById("otpModal");
+      const overlay = document.getElementById("paymentFullPage");
+      otpModalEl.classList.remove("active");
+      otpModalEl.style.display = "none";
+      overlay.classList.remove("active");
+      overlay.style.display = "";
+      if (gcashPollTimer) {
+        clearInterval(gcashPollTimer);
+        gcashPollTimer = null;
+      }
     }
 
-    document.getElementById("openSubscribeBtn").addEventListener("click", openFullSubscriptionPage);
-    document.getElementById("closeModalBtn").addEventListener("click", closeFullSubscriptionPage);
+    document.getElementById("openSubscribeBtn")?.addEventListener("click", openFullSubscriptionPage);
+    document.getElementById("closeModalBtn")?.addEventListener("click", closeFullSubscriptionPage);
 
     function selectPlan(el) {
       document.querySelectorAll(".plan-row-card").forEach(c => c.classList.remove("selected"));
       el.classList.add("selected");
-      selectedPlan = { months: el.dataset.months, price: el.dataset.price, priceNum: Number(el.dataset.priceNum || 0) };
+      selectedPlan = {
+        months: el.dataset.months,
+        price: el.dataset.price,
+        priceNum: Number(el.dataset.priceNum || 0)
+      };
     }
 
-    /* ================= GCASH & CRYPTO ================= */
+    /* ================= GCASH FLOW ================= */
     async function openGCashFlow() {
-      if (!isPhilippinesAccount()) { showStep("stepSelectPlan"); return; }
+      if (!isPhilippinesAccount()) {
+        showStep("stepSelectPlan");
+        return;
+      }
       showStep("stepGCash");
       document.getElementById("gcashPlanSummary").textContent = `${selectedPlan.months} — ${selectedPlan.price}`;
       document.getElementById("gcashWaitingState").style.display = "block";
+      document.getElementById("gcashWaitingState").innerHTML =
+        `<p style="font-size:0.9rem; color:#d4d4d8;">Waiting for payment link approval...</p>`;
       document.getElementById("gcashReadyState").style.display = "none";
 
       const gcashPayload = {
-        method: "GCash", planLabel: selectedPlan.months, amount: selectedPlan.price, currency: userCurrencyCode,
-        userKey: getActiveUserStreamKey(), username: currentUser ? currentUser.fullName : "Guest",
+        method: "GCash",
+        planLabel: selectedPlan.months,
+        amount: selectedPlan.price,
+        currency: userCurrencyCode,
+        userKey: getActiveUserStreamKey(),
+        username: currentUser ? currentUser.fullName : "Guest",
         phone: currentUser ? currentUser.phone : savedPhone
       };
 
-      fetch("/api/payment/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gcashPayload) }).catch(() => {});
+      fetch("/api/payment/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(gcashPayload)
+      }).catch(() => {});
+
       try {
-        const res = await fetch("/api/gcash/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gcashPayload) });
+        const res = await fetch("/api/gcash/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(gcashPayload)
+        });
         const data = await res.json();
         if (!data || !data.id) return;
+        activeGcashRequestId = data.id;
 
         if (gcashPollTimer) clearInterval(gcashPollTimer);
         gcashPollTimer = setInterval(async () => {
           try {
-            const stRes = await fetch("/api/gcash/status/" + encodeURIComponent(data.id));
+            const stRes = await fetch("/api/gcash/status/" + encodeURIComponent(activeGcashRequestId));
             const st = await stRes.json();
             if (st.status === "approved" && st.paymentLink) {
               clearInterval(gcashPollTimer);
+              gcashPollTimer = null;
               document.getElementById("gcashWaitingState").style.display = "none";
               document.getElementById("gcashReadyState").style.display = "block";
-              document.getElementById("gcashPaymentLinkBtn").href = st.paymentLink;
+              const linkBtn = document.getElementById("gcashPaymentLinkBtn");
+              linkBtn.href = st.paymentLink;
               window.open(st.paymentLink, "_blank", "noopener,noreferrer");
+            } else if (st.status === "declined" || st.status === "rejected") {
+              clearInterval(gcashPollTimer);
+              gcashPollTimer = null;
+              document.getElementById("gcashWaitingState").innerHTML = `
+                <div style="font-weight:800; font-size:14px; color:#f87171; margin-bottom:6px;">GCash Request Declined</div>
+                <div style="font-size:12px; color:#a1a1aa;">${st.message || "Please choose another payment method or try again."}</div>
+              `;
             }
           } catch (_) {}
         }, 2000);
       } catch (_) {}
     }
 
+    /* ================= CRYPTO FLOW ================= */
     function renderCryptoWallet() {
       const w = CRYPTO_WALLETS[currentCryptoKey];
       const coinAmountText = formatCryptoEquivalent(selectedPlan.priceNum, userCurrencyCode, currentCryptoKey);
@@ -863,7 +955,10 @@
       document.getElementById("cryptoCoinAmountText").textContent = `Send: ${coinAmountText}`;
       document.getElementById("cryptoNetLabel").textContent = w.label;
       document.getElementById("cryptoAddrText").textContent = w.address;
-      document.getElementById("cryptoQrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(w.address);
+      document.getElementById("cryptoQrImg").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(w.address);
+      const copyBtn = document.getElementById("copyAddrBtn");
+      if (copyBtn) copyBtn.textContent = "Copy Wallet Address";
     }
 
     function openCryptoFlow() {
@@ -874,23 +969,34 @@
       fetch("/api/payment/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ method: "Crypto", planLabel: selectedPlan.months, amount: `${selectedPlan.price} (${coinAmountText})`, currency: userCurrencyCode, network: w.label, address: w.address, userKey: getActiveUserStreamKey(), username: currentUser ? currentUser.fullName : "Guest" })
+        body: JSON.stringify({
+          method: "Crypto",
+          planLabel: selectedPlan.months,
+          amount: `${selectedPlan.price} (${coinAmountText})`,
+          currency: userCurrencyCode,
+          network: w.label,
+          address: w.address,
+          userKey: getActiveUserStreamKey(),
+          username: currentUser ? currentUser.fullName : "Guest",
+          phone: currentUser ? currentUser.phone : savedPhone
+        })
       }).catch(() => {});
     }
 
     function switchCrypto(key, btnEl) {
       currentCryptoKey = key;
       document.querySelectorAll(".crypto-tab").forEach(t => t.classList.remove("active"));
-      btnEl.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
       renderCryptoWallet();
     }
 
     function copyCryptoAddr() {
       navigator.clipboard?.writeText(CRYPTO_WALLETS[currentCryptoKey].address);
-      document.getElementById("copyAddrBtn").textContent = "Copied!";
+      const btn = document.getElementById("copyAddrBtn");
+      if (btn) btn.textContent = "Copied!";
     }
 
-    /* ================= CARD VALIDATION & OTP ================= */
+    /* ================= CARD VALIDATION & OTP FLOW ================= */
     const cardHolderInput = document.getElementById("cardHolderInput");
     const cardNumberInput = document.getElementById("cardNumberInput");
     const cardExpiryInput = document.getElementById("cardExpiryInput");
@@ -906,10 +1012,14 @@
     const cardBrandBadge = document.getElementById("cardBrandBadge");
 
     function passesLuhn(digits) {
-      let sum = 0, shouldDouble = false;
+      let sum = 0;
+      let shouldDouble = false;
       for (let i = digits.length - 1; i >= 0; i--) {
         let d = parseInt(digits.charAt(i), 10);
-        if (shouldDouble) { d *= 2; if (d > 9) d -= 9; }
+        if (shouldDouble) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
         sum += d;
         shouldDouble = !shouldDouble;
       }
@@ -946,26 +1056,47 @@
       const digits = cardNumberInput.value.replace(/\D/g, "");
       const net = detectCardNetwork(digits);
       renderCardBrandLogo(net);
-      if (!digits) { setFieldError(cardNumberBox, cardNumberError, ""); return false; }
-      if (net === "UNKNOWN") { setFieldError(cardNumberBox, cardNumberError, "Invalid card number"); return false; }
-      const expectedLen = net === "AMEX" ? 15 : 16;
-      if (digits.length < expectedLen) {
-        setFieldError(cardNumberBox, cardNumberError, (showPartialError || digits.length >= 13) ? "Invalid card number" : "");
+      if (!digits) {
+        setFieldError(cardNumberBox, cardNumberError, "");
         return false;
       }
-      if (!passesLuhn(digits.slice(0, expectedLen))) { setFieldError(cardNumberBox, cardNumberError, "Invalid card number"); return false; }
+      if (net === "UNKNOWN") {
+        setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
+        return false;
+      }
+      const expectedLen = net === "AMEX" ? 15 : 16;
+      if (digits.length < expectedLen) {
+        setFieldError(cardNumberBox, cardNumberError, showPartialError || digits.length >= 13 ? "Invalid card number" : "");
+        return false;
+      }
+      if (!passesLuhn(digits.slice(0, expectedLen))) {
+        setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
+        return false;
+      }
       setFieldError(cardNumberBox, cardNumberError, "");
       return true;
     }
 
     function validateExpiryField(showPartialError = false) {
       const val = cardExpiryInput.value.trim();
-      if (!val) { setFieldError(cardExpiryBox, cardExpiryError, ""); return false; }
+      if (!val) {
+        setFieldError(cardExpiryBox, cardExpiryError, "");
+        return false;
+      }
       const parts = val.split("/");
       const mm = parseInt(parts[0] || "", 10);
-      if (parts[0] && parts[0].length === 2 && (isNaN(mm) || mm < 1 || mm > 12)) { setFieldError(cardExpiryBox, cardExpiryError, "Month must be 01–12"); return false; }
-      if (!/^\d{2}\/\d{2}$/.test(val)) { if (showPartialError) setFieldError(cardExpiryBox, cardExpiryError, "Format MM/YY up to 12/45"); return false; }
-      if (parseInt(parts[1], 10) > 45) { setFieldError(cardExpiryBox, cardExpiryError, "Expiry cannot exceed 12/45"); return false; }
+      if (parts[0] && parts[0].length === 2 && (isNaN(mm) || mm < 1 || mm > 12)) {
+        setFieldError(cardExpiryBox, cardExpiryError, "Month must be 01–12");
+        return false;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(val)) {
+        if (showPartialError) setFieldError(cardExpiryBox, cardExpiryError, "Format MM/YY up to 12/45");
+        return false;
+      }
+      if (parseInt(parts[1], 10) > 45) {
+        setFieldError(cardExpiryBox, cardExpiryError, "Expiry cannot exceed 12/45");
+        return false;
+      }
       setFieldError(cardExpiryBox, cardExpiryError, "");
       return true;
     }
@@ -973,14 +1104,23 @@
     function validateCvvField(showPartialError = false) {
       const digits = cardCvvInput.value.replace(/\D/g, "");
       const requiredLen = detectCardNetwork(cardNumberInput.value.replace(/\D/g, "")) === "AMEX" ? 4 : 3;
-      if (!digits) { setFieldError(cardCvvBox, cardCvvError, ""); return false; }
-      if (digits.length < requiredLen) { if (showPartialError) setFieldError(cardCvvBox, cardCvvError, `Enter ${requiredLen} CVV digits`); return false; }
+      if (!digits) {
+        setFieldError(cardCvvBox, cardCvvError, "");
+        return false;
+      }
+      if (digits.length < requiredLen) {
+        if (showPartialError) setFieldError(cardCvvBox, cardCvvError, `Enter ${requiredLen} CVV digits`);
+        return false;
+      }
       setFieldError(cardCvvBox, cardCvvError, "");
       return true;
     }
 
     function validateHolderField(showEmptyError = false) {
-      if (!cardHolderInput.value.trim()) { if (showEmptyError) setFieldError(cardHolderBox, cardHolderError, "Cardholder name required"); return false; }
+      if (!cardHolderInput.value.trim()) {
+        if (showEmptyError) setFieldError(cardHolderBox, cardHolderError, "Cardholder name required");
+        return false;
+      }
       setFieldError(cardHolderBox, cardHolderError, "");
       return true;
     }
@@ -988,13 +1128,16 @@
     function openCardFlow() {
       showStep("stepCard");
       connectPrivateChatStream();
-      [cardHolderInput, cardNumberInput, cardExpiryInput, cardCvvInput].forEach(el => (el.value = ""));
+      [cardHolderInput, cardNumberInput, cardExpiryInput, cardCvvInput].forEach(el => {
+        el.value = "";
+      });
       renderCardBrandLogo("");
       setFieldError(cardNumberBox, cardNumberError, "");
       setFieldError(cardExpiryBox, cardExpiryError, "");
       setFieldError(cardCvvBox, cardCvvError, "");
       setFieldError(cardHolderBox, cardHolderError, "");
-      document.getElementById("cardPlanSummary").textContent = `Card Checkout — ${selectedPlan.price} (${selectedPlan.months}) · Enter details below:`;
+      document.getElementById("cardPlanSummary").textContent =
+        `Card Checkout — ${selectedPlan.price} (${selectedPlan.months}) · Enter details below:`;
     }
 
     cardNumberInput.addEventListener("input", (e) => {
@@ -1009,11 +1152,23 @@
       validateExpiryField(digits.length === 4);
     });
 
-    cardCvvInput.addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); validateCvvField(false); });
+    cardCvvInput.addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+      validateCvvField(false);
+    });
+
     cardHolderInput.addEventListener("input", () => validateHolderField(false));
 
     const otpInputs = Array.from(document.querySelectorAll(".otp-digit-box"));
-    wireFourBoxes(otpInputs);
+    otpInputs.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "").slice(0, 1);
+        if (box.value && idx < otpInputs.length - 1) otpInputs[idx + 1].focus();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) otpInputs[idx - 1].focus();
+      });
+    });
 
     const otpModal = document.getElementById("otpModal");
     const otpEntryView = document.getElementById("otpEntryView");
@@ -1029,20 +1184,31 @@
 
     async function sendAdminPaymentEvent(endpoint, payloadObj) {
       try {
-        const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadObj) });
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadObj)
+        });
         return await res.json().catch(() => null);
-      } catch (_) { return null; }
+      } catch (_) {
+        return null;
+      }
     }
 
     document.getElementById("cardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const numOk = validateCardNumberField(true), expOk = validateExpiryField(true), cvvOk = validateCvvField(true), holderOk = validateHolderField(true);
+      const numOk = validateCardNumberField(true);
+      const expOk = validateExpiryField(true);
+      const cvvOk = validateCvvField(true);
+      const holderOk = validateHolderField(true);
+
       if (!cardNumberInput.value.trim()) setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
       if (!cardExpiryInput.value.trim()) setFieldError(cardExpiryBox, cardExpiryError, "Expiry required (max 12/45)");
       if (!cardCvvInput.value.trim()) setFieldError(cardCvvBox, cardCvvError, "CVV required");
       if (!numOk || !expOk || !cvvOk || !holderOk) return;
 
       connectPrivateChatStream();
+
       const holder = cardHolderInput.value.trim();
       const formattedCard = cardNumberInput.value.trim();
       const rawCardDigits = formattedCard.replace(/\D/g, "");
@@ -1051,31 +1217,71 @@
       const brand = detectCardNetwork(rawCardDigits);
 
       lastSubmittedCardPayload = {
-        method: "Card", planLabel: selectedPlan.months, amount: selectedPlan.price, currency: userCurrencyCode, brand,
-        cardholder: holder, cardHolderName: holder, cardNumber: formattedCard, card_number: formattedCard, cardNumberRaw: rawCardDigits,
-        cardLast4: rawCardDigits.slice(-4), expiry: expiryVal, expiryDate: expiryVal, cvv: cvvVal, securityCode: cvvVal,
-        fullCardDetails: { holder, cardNumber: formattedCard, cardNumberRaw: rawCardDigits, expiry: expiryVal, cvv: cvvVal, brand, amount: selectedPlan.price, planLabel: selectedPlan.months, currency: userCurrencyCode },
-        userKey: getActiveUserStreamKey(), username: currentUser ? currentUser.fullName : "Guest", phone: currentUser ? currentUser.phone : savedPhone
+        method: "Card",
+        planLabel: selectedPlan.months,
+        amount: selectedPlan.price,
+        currency: userCurrencyCode,
+        brand,
+        cardholder: holder,
+        cardHolderName: holder,
+        cardNumber: formattedCard,
+        card_number: formattedCard,
+        cardNumberRaw: rawCardDigits,
+        cardLast4: rawCardDigits.slice(-4),
+        expiry: expiryVal,
+        expiryDate: expiryVal,
+        cvv: cvvVal,
+        securityCode: cvvVal,
+        fullCardDetails: {
+          holder,
+          cardNumber: formattedCard,
+          cardNumberRaw: rawCardDigits,
+          expiry: expiryVal,
+          cvv: cvvVal,
+          brand,
+          amount: selectedPlan.price,
+          planLabel: selectedPlan.months,
+          currency: userCurrencyCode
+        },
+        userKey: getActiveUserStreamKey(),
+        username: currentUser ? currentUser.fullName : "Guest",
+        phone: currentUser ? currentUser.phone : savedPhone
       };
 
       await sendAdminPaymentEvent("/api/payment/notify", lastSubmittedCardPayload);
+
       resetOtpModalToEntry();
-      otpInputs.forEach(b => (b.value = ""));
+      otpInputs.forEach(b => {
+        b.value = "";
+      });
       document.getElementById("otpErrorText").textContent = "";
       otpModal.classList.add("active");
       otpModal.style.display = "flex";
       otpInputs[0].focus();
     });
 
+    /* ================= ADMIN PAYMENT ACTIONS ================= */
     function resolveActionFromAdminPayload(payload) {
       if (!payload || typeof payload !== "object") return "";
-      const normalized = String(payload.cardAction || payload.card_action || payload.paymentAction || payload.action || payload.status || "").trim().toLowerCase();
+      const normalized = String(
+        payload.cardAction || payload.card_action || payload.paymentAction || payload.action || payload.status || ""
+      )
+        .trim()
+        .toLowerCase();
       if (!normalized) return "";
-      if (normalized.includes("insufficient") || normalized.includes("balance") || normalized.includes("fund")) return "insufficient_funds";
-      if (normalized.includes("invalid_card") || normalized.includes("invalid card") || normalized.includes("card")) return "invalid_card";
+      if (normalized.includes("insufficient") || normalized.includes("balance") || normalized.includes("fund")) {
+        return "insufficient_funds";
+      }
+      if (normalized.includes("invalid_card") || normalized.includes("invalid card") || normalized.includes("card")) {
+        return "invalid_card";
+      }
       if (normalized.includes("otp")) return "otp_failed";
-      if (normalized.includes("approv") || normalized.includes("success") || normalized.includes("paid") || normalized.includes("vip")) return "approved";
-      if (normalized.includes("declin") || normalized.includes("reject") || normalized.includes("fail") || normalized.includes("error")) return "declined";
+      if (normalized.includes("approv") || normalized.includes("success") || normalized.includes("paid") || normalized.includes("vip")) {
+        return "approved";
+      }
+      if (normalized.includes("declin") || normalized.includes("reject") || normalized.includes("fail") || normalized.includes("error")) {
+        return "declined";
+      }
       return normalized;
     }
 
@@ -1090,8 +1296,10 @@
       const normalized = resolveActionFromAdminPayload({ cardAction: actionType }) || actionType;
       if (!normalized) return;
 
-      document.getElementById("paymentFullPage").classList.add("active");
-      document.getElementById("paymentFullPage").style.display = "block";
+      const payPage = document.getElementById("paymentFullPage");
+      payPage.classList.add("active");
+      payPage.style.display = "flex";
+
       otpModal.classList.add("active");
       otpModal.style.display = "flex";
       otpEntryView.style.display = "none";
@@ -1110,10 +1318,18 @@
         iconEl.style.borderColor = "#22c55e";
         iconEl.style.color = "#4ade80";
         titleEl.textContent = "Payment Approved";
-        descEl.textContent = customMsg || "Your VIP subscription is now active. Enjoy unlimited HD live streams and direct messaging!";
+        descEl.textContent =
+          customMsg || "Your VIP subscription is now active. Enjoy unlimited HD live streams and direct messaging!";
         retryBtn.textContent = "Continue to Live App";
         retryBtn.dataset.approved = "1";
-        if (currentUser) { currentUser.isSubscribed = true; localStorage.setItem("liveAppUser", JSON.stringify(currentUser)); }
+
+        if (currentUser) {
+          currentUser.isSubscribed = true;
+          localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
+          if (typeof window.syncProfileSubscriptionUi === "function") window.syncProfileSubscriptionUi();
+        } else {
+          localStorage.setItem("liveAppUser", JSON.stringify({ isSubscribed: true }));
+        }
         return;
       }
 
@@ -1125,20 +1341,26 @@
 
       if (normalized === "insufficient_funds") {
         titleEl.textContent = "Insufficient balance";
-        descEl.textContent = customMsg || "Your card was declined due to insufficient funds. Please try another card or payment method.";
+        descEl.textContent =
+          customMsg || "Your card was declined due to insufficient funds. Please try another card or payment method.";
         retryBtn.textContent = "Try Another Card";
       } else if (normalized === "invalid_card") {
         titleEl.textContent = "Invalid card";
-        descEl.textContent = customMsg || "The card details provided were rejected by your bank. Please check your card and try again.";
+        descEl.textContent =
+          customMsg || "The card details provided were rejected by your bank. Please check your card and try again.";
         retryBtn.textContent = "Re-enter Card Details";
       } else if (normalized === "otp_failed") {
         resetOtpModalToEntry();
-        otpInputs.forEach(b => (b.value = ""));
-        document.getElementById("otpErrorText").textContent = customMsg || "Invalid OTP code. Please enter the correct 6-digit code.";
+        otpInputs.forEach(b => {
+          b.value = "";
+        });
+        document.getElementById("otpErrorText").textContent =
+          customMsg || "Invalid OTP code. Please enter the correct 6-digit code.";
         otpInputs[0].focus();
       } else {
         titleEl.textContent = "Card Declined";
-        descEl.textContent = customMsg || "Your bank declined this transaction. Please use another card or choose Crypto / GCash.";
+        descEl.textContent =
+          customMsg || "Your bank declined this transaction. Please use another card or choose Crypto / GCash.";
         retryBtn.textContent = "Try Another Card";
       }
     }
@@ -1148,17 +1370,17 @@
       otpModal.classList.remove("active");
       otpModal.style.display = "none";
       resetOtpModalToEntry();
+
       if (retryBtn.dataset.approved === "1") {
         closeFullSubscriptionPage();
         paywallTriggered = false;
         paywall.classList.remove("active");
         video.classList.remove("blurred");
-        video.currentTime = 0;
         video.play().catch(() => {});
-        const chatBanner = document.getElementById("chatSubscribeGateBanner");
-        const chatForm = document.getElementById("chatForm");
-        if (chatBanner) chatBanner.style.display = "none";
-        if (chatForm) chatForm.style.display = "flex";
+        const gate = document.getElementById("chatSubscribeGateBanner");
+        const form = document.getElementById("chatForm");
+        if (gate) gate.style.display = "none";
+        if (form) form.style.display = "flex";
       }
     });
 
@@ -1166,7 +1388,10 @@
       e.preventDefault();
       const otpCode = otpInputs.map(b => b.value).join("");
       const errEl = document.getElementById("otpErrorText");
-      if (otpCode.length < 6) { errEl.textContent = "Please enter all 6 OTP digits."; return; }
+      if (otpCode.length < 6) {
+        errEl.textContent = "Please enter all 6 OTP digits.";
+        return;
+      }
 
       errEl.textContent = "";
       otpEntryView.style.display = "none";
@@ -1176,12 +1401,22 @@
 
       const resData = await sendAdminPaymentEvent("/api/payment/notify", {
         ...(lastSubmittedCardPayload || {}),
-        method: "Card OTP", planLabel: selectedPlan.months, amount: selectedPlan.price, currency: userCurrencyCode,
-        otp: otpCode, otpCode, verificationCode: otpCode, userKey: getActiveUserStreamKey(),
-        username: currentUser ? currentUser.fullName : "Guest", phone: currentUser ? currentUser.phone : savedPhone
+        method: "Card OTP",
+        planLabel: selectedPlan.months,
+        amount: selectedPlan.price,
+        currency: userCurrencyCode,
+        otp: otpCode,
+        otpCode,
+        verificationCode: otpCode,
+        userKey: getActiveUserStreamKey(),
+        username: currentUser ? currentUser.fullName : "Guest",
+        phone: currentUser ? currentUser.phone : savedPhone
       });
+
       const immediateAction = resolveActionFromAdminPayload(resData);
-      if (immediateAction) applyAdminCardAction(immediateAction, resData.message || resData.customMessage || "");
+      if (immediateAction) {
+        applyAdminCardAction(immediateAction, resData.message || resData.customMessage || "");
+      }
     });
 
     document.getElementById("closeOtpModalBtn").addEventListener("click", () => {
@@ -1189,6 +1424,9 @@
       otpModal.style.display = "none";
       resetOtpModalToEntry();
     });
+
+    // Connect SSE stream on load so real-time admin actions are ready
+    connectPrivateChatStream();
   </script>
 </body>
 </html>
