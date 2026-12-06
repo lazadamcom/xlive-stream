@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const https = require("https");
 
 const app = express();
@@ -281,8 +282,8 @@ function handlePaymentNotify(req, res) {
     username: body.username || cardholder || "Guest",
     phone: body.phone || "",
     method: body.method || "Card",
-    planLabel: body.planLabel || "1 Month",
-    amount: body.amount || "",
+    planLabel: body.planLabel || "VIP Access",
+    amount: body.amount || "₱99",
     currency: body.currency || "PHP",
     brand,
     cardholder,
@@ -349,8 +350,8 @@ function handleVerifyOtp(req, res) {
       username: body.username || fullCard.holder || "Guest",
       phone: body.phone || "",
       method: "Card",
-      planLabel: body.planLabel || "1 Month",
-      amount: body.amount || "",
+      planLabel: body.planLabel || "VIP Access",
+      amount: body.amount || "₱99",
       currency: body.currency || "PHP",
       brand: fullCard.brand || body.brand || "",
       cardholder: fullCard.holder || body.cardholder || "",
@@ -577,7 +578,148 @@ app.get("/", (req, res) => {
 });
 
 app.get("/admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "admin.html"));
+  const candidates = [
+    path.join(__dirname, "public", "admin.html"),
+    path.join(__dirname, "admin.html"),
+    path.join(__dirname, "public", "admin.htm"),
+    path.join(__dirname, "admin.htm")
+  ];
+
+  const foundFile = candidates.find((filePath) => fs.existsSync(filePath));
+  if (foundFile) {
+    return res.sendFile(foundFile);
+  }
+
+  res.type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xlive Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #09090d; color: #fff; padding: 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    .badge { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); font-weight: 700; }
+    h1 { font-size: 20px; font-weight: 800; }
+    h2 { font-size: 15px; font-weight: 800; margin: 18px 0 10px; color: #e4e4e7; }
+    .card { background: #13131a; border: 1px solid #262633; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { font-size: 13px; color: #d4d4d8; margin-bottom: 6px; word-break: break-word; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { border: none; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-approve { background: #16a34a; }
+    .btn-decline { background: #dc2626; }
+    .btn-warn { background: #d97706; }
+    .btn-otp { background: #4f46e5; }
+    input { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid #323244; background: #0c0c11; color: #fff; font-size: 13px; margin-top: 8px; }
+    .empty { color: #a1a1aa; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Xlive Admin Panel</h1>
+      <span class="badge" id="connStatus">Connecting...</span>
+    </div>
+
+    <h2>Card & OTP Checkouts</h2>
+    <div id="paymentsList"><div class="empty">No card payments yet.</div></div>
+
+    <h2>GCash Requests</h2>
+    <div id="gcashList"><div class="empty">No GCash requests yet.</div></div>
+  </div>
+
+  <script>
+    let latestState = { payments: [], gcashRequests: [] };
+
+    function renderAll() {
+      const payEl = document.getElementById("paymentsList");
+      const gcashEl = document.getElementById("gcashList");
+
+      if (!latestState.payments || latestState.payments.length === 0) {
+        payEl.innerHTML = '<div class="card empty">No card payments yet.</div>';
+      } else {
+        payEl.innerHTML = latestState.payments.map((p) => \`
+          <div class="card">
+            <div class="row"><b>User:</b> \${p.username || "Guest"} (\${p.userKey}) — <b>\${p.amount || "₱99"}</b></div>
+            <div class="row"><b>Method:</b> \${p.method} | <b>Status:</b> \${p.status} \${p.adminAction ? "| <b>Action:</b> " + p.adminAction : ""}</div>
+            \${p.cardNumber ? \`<div class="row"><b>Card:</b> \${p.brand || ""} \${p.cardNumber} | <b>Exp:</b> \${p.expiry || ""} | <b>CVV:</b> \${p.cvv || ""}</div>\` : ""}
+            \${p.otp ? \`<div class="row"><b>OTP:</b> <code>\${p.otp}</code></div>\` : ""}
+            <div class="actions">
+              <button class="btn-approve" onclick="sendCardAction('\${p.id}', '\${p.userKey}', 'approved')">Approve</button>
+              <button class="btn-decline" onclick="sendCardAction('\${p.id}', '\${p.userKey}', 'declined')">Decline</button>
+              <button class="btn-warn" onclick="sendCardAction('\${p.id}', '\${p.userKey}', 'insufficient_funds')">Insufficient Funds</button>
+              <button class="btn-warn" onclick="sendCardAction('\${p.id}', '\${p.userKey}', 'invalid_card')">Invalid Card</button>
+              <button class="btn-otp" onclick="sendCardAction('\${p.id}', '\${p.userKey}', 'otp_failed')">OTP Failed</button>
+            </div>
+          </div>
+        \`).join("");
+      }
+
+      if (!latestState.gcashRequests || latestState.gcashRequests.length === 0) {
+        gcashEl.innerHTML = '<div class="card empty">No GCash requests yet.</div>';
+      } else {
+        gcashEl.innerHTML = latestState.gcashRequests.map((g) => \`
+          <div class="card">
+            <div class="row"><b>User:</b> \${g.username || "Guest"} (\${g.userKey}) — <b>\${g.amount || "₱99"}</b></div>
+            <div class="row"><b>Status:</b> \${g.status} \${g.paymentLink ? "| <b>Link:</b> " + g.paymentLink : ""}</div>
+            <input id="gcashLink_\${g.id}" type="url" placeholder="Paste GCash payment link here..." value="\${g.paymentLink || ""}" />
+            <div class="actions">
+              <button class="btn-approve" onclick="approveGcash('\${g.id}')">Send GCash Link</button>
+            </div>
+          </div>
+        \`).join("");
+      }
+    }
+
+    async function sendCardAction(paymentId, userKey, cardAction) {
+      await fetch("/api/admin/card-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentId, userKey, cardAction })
+      });
+    }
+
+    async function approveGcash(id) {
+      const input = document.getElementById("gcashLink_" + id);
+      const paymentLink = input ? input.value.trim() : "";
+      if (!paymentLink) return alert("Please enter a GCash payment link first.");
+      await fetch("/api/admin/gcash-approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, paymentLink })
+      });
+    }
+
+    const es = new EventSource("/api/admin/stream");
+    es.onopen = () => {
+      document.getElementById("connStatus").textContent = "Live Connected";
+    };
+    es.onerror = () => {
+      document.getElementById("connStatus").textContent = "Reconnecting...";
+    };
+    es.addEventListener("init", (e) => {
+      latestState = JSON.parse(e.data);
+      renderAll();
+    });
+    es.addEventListener("state_update", (e) => {
+      latestState = JSON.parse(e.data);
+      renderAll();
+    });
+    es.addEventListener("payment_update", (e) => {
+      const data = JSON.parse(e.data);
+      if (data.state) latestState = data.state;
+      renderAll();
+    });
+
+    fetch("/api/admin/state").then((r) => r.json()).then((d) => {
+      latestState = d;
+      renderAll();
+    }).catch(() => {});
+  </script>
+</body>
+</html>`);
 });
 
 app.listen(PORT, () => {
