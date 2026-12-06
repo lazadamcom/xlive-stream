@@ -210,7 +210,6 @@
       transform: scale(0.97);
     }
 
-    /* Full Subscription Drawer */
     #paymentFullPage {
       display: none;
       position: fixed;
@@ -258,28 +257,14 @@
       display: block;
     }
 
-    .big-price-box {
-      text-align: center;
-      padding: 22px 16px;
-      margin-bottom: 18px;
-      background: #121215;
-      border: 1px solid #27272a;
-      border-radius: 16px;
-    }
-
     .big-price-amount {
-      font-size: 3.4rem;
+      font-size: 3.6rem;
       font-weight: 900;
       line-height: 1.05;
       color: #ffffff;
+      text-align: center;
+      margin: 8px 0 18px;
       letter-spacing: -1px;
-    }
-
-    .big-price-sub {
-      margin-top: 6px;
-      font-size: 0.88rem;
-      color: #a1a1aa;
-      font-weight: 600;
     }
 
     .method-btn {
@@ -287,19 +272,14 @@
       background: #18181b;
       border: 1px solid #27272a;
       border-radius: 12px;
-      padding: 13px 16px;
+      padding: 12px 16px;
       color: #fff;
       font-weight: 700;
-      font-size: 0.98rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-top: 10px;
       cursor: pointer;
-    }
-
-    .method-btn:hover {
-      border-color: #3f3f46;
     }
 
     .method-left {
@@ -309,8 +289,8 @@
     }
 
     .gcash-icon-wrap {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 9px;
       background: #1972F9;
       display: inline-flex;
@@ -450,7 +430,6 @@
     .mc-red { background: #ef4444; }
     .mc-yellow { background: #f59e0b; margin-left: -5px; opacity: 0.9; }
 
-    /* OTP Modal */
     #otpModal {
       display: none;
       position: fixed;
@@ -561,34 +540,33 @@
   <div id="paymentFullPage">
     <div class="payment-shell">
       <div class="payment-top">
-        <div style="font-weight:800; font-size:1.1rem;">Subscription</div>
+        <div style="font-weight:800; font-size:1.1rem;">
+          Subscription (<span id="activeCurrencyCodeLabel">PHP</span>)
+        </div>
         <button type="button" class="close-btn" id="closeModalBtn">Close</button>
       </div>
 
-      <!-- Step 1: Big ₱99 + Subscription Options Under -->
+      <!-- Step 1: Big ₱99 + Approved Subscription Options Under -->
       <div id="stepSelectPlan" class="sub-step active">
-        <div class="big-price-box">
-          <div class="big-price-amount">₱99</div>
-          <div class="big-price-sub">Choose a payment option below</div>
-        </div>
+        <div class="big-price-amount">₱99</div>
 
         <button type="button" class="method-btn" id="gcashPayOptionBtn" onclick="openGCashFlow()">
           <span class="method-left">
             <span class="gcash-icon-wrap">
               <img src="./gcash.png" alt="GCash" />
             </span>
-            <span>GCash</span>
+            <span>Pay with GCash</span>
           </span>
           <span>→</span>
         </button>
 
         <button type="button" class="method-btn" onclick="openCryptoFlow()">
-          <span>Crypto (BTC / USDT)</span>
+          <span>Pay with Crypto (BTC / USDT)</span>
           <span>→</span>
         </button>
 
         <button type="button" class="method-btn" onclick="openCardFlow()">
-          <span>Card</span>
+          <span>Pay with Card</span>
           <span>→</span>
         </button>
       </div>
@@ -600,7 +578,7 @@
             <img src="./gcash.png" alt="GCash" />
           </div>
           <h3 style="margin-bottom:6px;">GCash Checkout</h3>
-          <p id="gcashPlanSummary" style="color:#38bdf8; font-weight:700; font-size:0.95rem;">₱99</p>
+          <p id="gcashPlanSummary" style="color:#38bdf8; font-weight:700; font-size:0.95rem;"></p>
         </div>
 
         <div id="gcashWaitingState" style="text-align:center;">
@@ -860,7 +838,7 @@
     /* ================= GCASH FLOW ================= */
     async function openGCashFlow() {
       showStep("stepGCash");
-      document.getElementById("gcashPlanSummary").textContent = PRICE_TEXT;
+      document.getElementById("gcashPlanSummary").textContent = `Subscription — ${PRICE_TEXT}`;
       document.getElementById("gcashWaitingState").style.display = "block";
       document.getElementById("gcashWaitingState").innerHTML =
         `<p style="font-size:0.9rem; color:#d4d4d8;">Waiting for payment link approval...</p>`;
@@ -922,7 +900,7 @@
     function renderCryptoWallet() {
       const w = CRYPTO_WALLETS[currentCryptoKey];
       const coinAmountText = formatCryptoEquivalent(PRICE_NUM, currentCryptoKey);
-      document.getElementById("cryptoFiatAmountText").textContent = PRICE_TEXT;
+      document.getElementById("cryptoFiatAmountText").textContent = `${PRICE_TEXT} (Subscription)`;
       document.getElementById("cryptoCoinAmountText").textContent = `Send: ${coinAmountText}`;
       document.getElementById("cryptoNetLabel").textContent = w.label;
       document.getElementById("cryptoAddrText").textContent = w.address;
