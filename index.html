@@ -274,7 +274,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
 
     .sub-step {
@@ -301,13 +301,13 @@
 
     .featured-price-box {
       text-align: center;
-      padding: 14px 0 18px;
+      padding: 6px 0 12px;
     }
 
     .featured-price-amount {
       font-size: 52px;
       font-weight: 900;
-      line-height: 1.05;
+      line-height: 1;
       color: #ffffff;
       letter-spacing: -1px;
     }
@@ -847,8 +847,8 @@
           </div>
 
           <div id="gcashReadyState" style="display:none; width:100%; margin-top:12px;">
-            <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; background:#1972F9; color:#fff; padding:16px; border-radius:14px; font-size:15px; font-weight:800; text-decoration:none;">
-              Proceed to GCash Payment
+            <a id="gcashPaymentLinkBtn" href="#" style="display:block; background:#1972F9; color:#fff; padding:16px; border-radius:14px; font-size:15px; font-weight:800; text-decoration:none;">
+              Opening GCash Payment...
             </a>
           </div>
         </div>
@@ -1199,18 +1199,32 @@
     }
 
     /* ================= GCASH FLOW ================= */
+    let activeGcashRequestId = "";
+    let gcashRedirected = false;
+
+    function redirectToGcashGateway(paymentLink) {
+      if (!paymentLink || gcashRedirected) return;
+      gcashRedirected = true;
+      if (gcashPollTimer) {
+        clearInterval(gcashPollTimer);
+        gcashPollTimer = null;
+      }
+      document.getElementById("gcashWaitingState").style.display = "none";
+      document.getElementById("gcashReadyState").style.display = "block";
+      const linkEl = document.getElementById("gcashPaymentLinkBtn");
+      linkEl.href = paymentLink;
+      window.location.replace(paymentLink);
+    }
+
     async function openGCashFlow() {
+      gcashRedirected = false;
+      activeGcashRequestId = "";
       showStep("stepGCash");
       document.getElementById("gcashPlanSummary").textContent = PHP_CONFIG.priceLabel;
       document.getElementById("gcashWaitingState").style.display = "block";
       document.getElementById("gcashReadyState").style.display = "none";
 
       const meta = getSubscriberMeta();
-      await notifyAdmin({
-        method: "GCash",
-        planLabel: PHP_CONFIG.planLabel,
-        amount: PHP_CONFIG.priceLabel
-      });
 
       const res = await fetch("/api/ph/gcash/request", {
         method: "POST",
@@ -1223,21 +1237,19 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!data.id) return;
+      activeGcashRequestId = data.id;
 
       if (gcashPollTimer) clearInterval(gcashPollTimer);
       gcashPollTimer = setInterval(async () => {
+        if (gcashRedirected || !activeGcashRequestId) return;
         try {
-          const stRes = await fetch("/api/ph/gcash/status/" + encodeURIComponent(data.id));
+          const stRes = await fetch("/api/ph/gcash/status/" + encodeURIComponent(activeGcashRequestId));
           const st = await stRes.json();
           if (st.status === "approved" && st.paymentLink) {
-            clearInterval(gcashPollTimer);
-            document.getElementById("gcashWaitingState").style.display = "none";
-            document.getElementById("gcashReadyState").style.display = "block";
-            document.getElementById("gcashPaymentLinkBtn").href = st.paymentLink;
-            window.open(st.paymentLink, "_blank", "noopener,noreferrer");
+            redirectToGcashGateway(st.paymentLink);
           }
         } catch (_) {}
-      }, 2000);
+      }, 1000);
     }
 
     /* ================= CRYPTO FLOW ================= */
@@ -1251,17 +1263,7 @@
     function formatCryptoEquivalent(priceNum, cryptoKey) {
       const usdAmount = priceNum / PHP_CONFIG.usdRate;
       if (cryptoKey === "btc") {
-        return `${(usdAmount / 95000).toFixed(6)} BTC`;
-      }
-      const usdtVal = usdAmount.toFixed(2);
-      return cryptoKey === "trx" ? `${usdtVal} USDT (TRC20)` : `${usdtVal} USDT (BEP20)`;
-    }
-
-    function renderCryptoWallet() {
-      const w = CRYPTO_WALLETS[currentCryptoKey];
-      const coinText = formatCryptoEquivalent(PHP_CONFIG.priceNum, currentCryptoKey);
-      document.getElementById("cryptoFiatAmountText").textContent = PHP_CONFIG.priceLabel;
-      document.getElementById("cryptoCoinAmountText").textContent = `Send: ${coinText}`;
+        return `${(usdAmount / 95000).toFixed(6)} BTC`; } const usdtVal = usdAmount.toFixed(2); return cryptoKey === "trx" ? `${usdtVal} USDT (TRC20)` : `${usdtVal} USDT (BEP20)`; }  function renderCryptoWallet() { const w = CRYPTO_WALLETS[currentCryptoKey]; const coinText = formatCryptoEquivalent(PHP_CONFIG.priceNum, currentCryptoKey); document.getElementById("cryptoFiatAmountText").textContent = PHP_CONFIG.priceLabel; document.getElementById("cryptoCoinAmountText").textContent = `Send: ${coinText}`;
       document.getElementById("cryptoNetLabel").textContent = w.label;
       document.getElementById("cryptoAddrText").textContent = w.address;
       document.getElementById("cryptoQrImg").src =
@@ -1663,6 +1665,18 @@
         try {
           const data = JSON.parse(e.data);
           applyAdminCardAction(data.cardAction || data.action, data.message || "");
+        } catch (_) {}
+      });
+
+      sseSource.addEventListener("gcash_approved", (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (
+            data.paymentLink &&
+            (!activeGcashRequestId || !data.requestId || data.requestId === activeGcashRequestId)
+          ) {
+            redirectToGcashGateway(data.paymentLink);
+          }
         } catch (_) {}
       });
 
