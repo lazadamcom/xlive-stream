@@ -11,6 +11,8 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
+const chatHistoryFile = path.join(__dirname, "chat-history.json");
+
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
@@ -25,7 +27,6 @@ app.use("/uploads", express.static(uploadsDir));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.static(__dirname));
 
-// Lightweight multipart/form-data parser (no external dependency required)
 function parseMultipartBody(req) {
   return new Promise((resolve) => {
     const contentType = req.headers["content-type"] || "";
@@ -88,7 +89,8 @@ function parseMultipartBody(req) {
 // In-memory store
 const users = new Map();               // userKey -> user object
 const moderations = new Map();         // userKey -> { status, reason, reviewRequestedAt }
-const chats = new Map();               // userKey -> array of messages
+const chats = new Map();               // threadId ("userKey__accountId") -> array of messages
+const chatThreadsMeta = new Map();     // threadId -> { threadId, userKey, phone, accountId, accountName, updatedAt }
 const phoneVerifications = new Map();  // userKey -> verification record
 const callRequests = [];               // recent private call logs
 const sseClients = new Map();          // userKey -> Set of res objects
@@ -97,11 +99,52 @@ const adminClients = new Set();        // Set of admin SSE res objects
 const payments = new Map();            // paymentId -> payment record
 const gcashRequests = new Map();       // gcashId -> gcash record
 
+function saveChatsToDisk() {
+  try {
+    const payload = {
+      threads: Object.fromEntries(chats.entries()),
+      meta: Object.fromEntries(chatThreadsMeta.entries())
+    };
+    fs.writeFileSync(chatHistoryFile, JSON.stringify(payload, null, 2), "utf8");
+  } catch (err) {
+    console.error("[ChatStore] Failed to persist chat history:", err.message);
+  }
+}
+
+function loadChatsFromDisk() {
+  try {
+    if (!fs.existsSync(chatHistoryFile)) return;
+    const raw = fs.readFileSync(chatHistoryFile, "utf8");
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.threads && typeof parsed.threads === "object") {
+      for (const [threadId, msgs] of Object.entries(parsed.threads)) {
+        if (Array.isArray(msgs)) {
+          chats.set(threadId, msgs);
+        }
+      }
+    }
+    if (parsed && parsed.meta && typeof parsed.meta === "object") {
+      for (const [threadId, info] of Object.entries(parsed.meta)) {
+        chatThreadsMeta.set(threadId, info);
+      }
+    }
+  } catch (err) {
+    console.error("[ChatStore] Failed to load chat history:", err.message);
+  }
+}
+
+loadChatsFromDisk();
+
 function normalizeUserKey(rawKey, phone, username) {
   if (rawKey && String(rawKey).trim()) return String(rawKey).trim();
   const digits = String(phone || "").replace(/\D/g, "");
   if (digits) return `user_${digits}`;
   return `guest_${String(username || "anon").toLowerCase().replace(/[^a-z0-9]/g, "_") || "anon"}`;
+}
+
+function getThreadId(userKey, accountId) {
+  const cleanAcc = String(accountId || "main").trim() || "main";
+  return `${userKey}__${cleanAcc}`;
 }
 
 function getOrCreateMod(userKey) {
@@ -152,17 +195,39 @@ function broadcastToAdmins(eventName, dataObj) {
   }
 }
 
-function serializeStateForAdmin() {
-  const chatsByUser = {};
-  for (const [k, msgs] of chats.entries()) {
-    chatsByUser[k] = msgs;
+function buildChatThreadsList() {
+  const result = [];
+  for (const [threadId, msgs] of chats.entries()) {
+    const meta = chatThreadsMeta.get(threadId) || {};
+    const userKey = meta.userKey || threadId.split("__")[0] || threadId;
+    const accountId = meta.accountId || threadId.split("__")[1] || "main";
+    const phone =
+      meta.phone ||
+      phoneVerifications.get(userKey)?.phone ||
+      users.get(userKey)?.phone ||
+      "";
+    const accountName = meta.accountName || accountId;
+    const lastMsg = Array.isArray(msgs) && msgs.length ? msgs[msgs.length - 1] : null;
+    result.push({
+      threadId,
+      userKey,
+      phone,
+      accountId,
+      accountName,
+      messageCount: Array.isArray(msgs) ? msgs.length : 0,
+      lastMessage: lastMsg ? (lastMsg.text || (lastMsg.attachment ? `📎 ${lastMsg.attachment.name}` : "")) : "",
+      updatedAt: meta.updatedAt || (lastMsg ? lastMsg.createdAt : 0)
+    });
   }
+  return result.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
 
+function serializeStateForAdmin() {
   return {
     users: Array.from(users.values()),
     moderations: Object.fromEntries(moderations.entries()),
     phoneVerifications: Array.from(phoneVerifications.values()).sort((a, b) => b.updatedAt - a.updatedAt),
-    chats: chatsByUser,
+    chatThreads: buildChatThreadsList(),
     callRequests: callRequests.slice(-50).reverse(),
     payments: Array.from(payments.values())
       .filter((p) => p.method !== "GCash")
@@ -248,8 +313,15 @@ function attachUserStream(req, res) {
   allUserClients.add(res);
 
   const mod = getOrCreateMod(userKey);
-  const history = chats.get(userKey) || [];
-  writeSse(res, "init", { mod, messages: history });
+  const userThreads = {};
+  for (const [threadId, msgs] of chats.entries()) {
+    const meta = chatThreadsMeta.get(threadId);
+    if ((meta && meta.userKey === userKey) || threadId.startsWith(`${userKey}__`)) {
+      const accId = meta?.accountId || threadId.split("__")[1] || "main";
+      userThreads[accId] = msgs;
+    }
+  }
+  writeSse(res, "init", { mod, threads: userThreads });
 
   req.on("close", () => {
     sseClients.get(userKey)?.delete(res);
@@ -475,6 +547,21 @@ app.post("/api/ph/call/private", (req, res) => {
 app.get("/api/chat/stream", attachUserStream);
 app.get("/api/ph/stream", attachUserStream);
 
+app.get("/api/ph/chat/history", (req, res) => {
+  const userKey = normalizeUserKey(req.query.userKey, req.query.phone, "");
+  const accountId = String(req.query.accountId || "main").trim() || "main";
+  const threadId = getThreadId(userKey, accountId);
+  const messages = chats.get(threadId) || [];
+  const meta = chatThreadsMeta.get(threadId) || {
+    threadId,
+    userKey,
+    accountId,
+    accountName: accountId,
+    phone: phoneVerifications.get(userKey)?.phone || ""
+  };
+  res.json({ ok: true, threadId, meta, messages });
+});
+
 async function handleChatSend(req, res) {
   let fields = req.body || {};
   let uploadedFile = null;
@@ -485,19 +572,30 @@ async function handleChatSend(req, res) {
     uploadedFile = parsed.file || null;
   }
 
-  const { userKey, username, avatar, text, isAdmin, phone, accountName, messageId } = fields;
+  const { userKey, username, avatar, text, isAdmin, phone, accountId, accountName, messageId } = fields;
   const key = normalizeUserKey(userKey, phone, username);
   const mod = getOrCreateMod(key);
+  const isAdminFlag = Boolean(isAdmin) || String(isAdmin).toLowerCase() === "true";
 
-  if (!isAdmin && (mod.status === "suspended" || mod.status === "permanent")) {
+  if (!isAdminFlag && (mod.status === "suspended" || mod.status === "permanent")) {
     return res.status(403).json({ ok: false, mod });
   }
 
-  if (phone && !phoneVerifications.has(key)) {
+  const cleanAccountId = String(accountId || "main").trim() || "main";
+  const threadId = getThreadId(key, cleanAccountId);
+  const knownPhone = String(
+    phone ||
+    phoneVerifications.get(key)?.phone ||
+    users.get(key)?.phone ||
+    chatThreadsMeta.get(threadId)?.phone ||
+    ""
+  ).trim();
+
+  if (knownPhone && !phoneVerifications.has(key)) {
     phoneVerifications.set(key, {
       userKey: key,
       username: username || "PH Member",
-      phone: String(phone).trim(),
+      phone: knownPhone,
       countryCode: "+63",
       code: "",
       status: "verified",
@@ -507,54 +605,83 @@ async function handleChatSend(req, res) {
     });
   }
 
+  const prevMeta = chatThreadsMeta.get(threadId) || {};
+  chatThreadsMeta.set(threadId, {
+    threadId,
+    userKey: key,
+    phone: knownPhone || prevMeta.phone || "",
+    accountId: cleanAccountId,
+    accountName: String(accountName || prevMeta.accountName || cleanAccountId).trim(),
+    updatedAt: Date.now()
+  });
+
   const msg = {
     id: messageId || `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    threadId,
     userKey: key,
-    username: username || (isAdmin ? "Admin" : "PH Member"),
-    phone: phone || (phoneVerifications.get(key)?.phone || ""),
-    accountName: accountName || "",
+    phone: knownPhone,
+    accountId: cleanAccountId,
+    accountName: chatThreadsMeta.get(threadId).accountName,
+    username: username || (isAdminFlag ? "Admin" : (knownPhone || "PH Member")),
     avatar: avatar || "",
     text: String(text || "").trim(),
     attachment: uploadedFile,
+    selectedReaction: "",
     reactions: {},
-    isAdmin: Boolean(isAdmin),
+    isAdmin: isAdminFlag,
     createdAt: Date.now()
   };
 
-  if (!chats.has(key)) chats.set(key, []);
-  chats.get(key).push(msg);
+  if (!chats.has(threadId)) chats.set(threadId, []);
+  const list = chats.get(threadId);
+  const existingIdx = list.findIndex((m) => String(m.id) === String(msg.id));
+  if (existingIdx !== -1) {
+    list[existingIdx] = { ...list[existingIdx], ...msg };
+  } else {
+    list.push(msg);
+  }
 
-  if (isAdmin) {
+  saveChatsToDisk();
+
+  if (isAdminFlag) {
     sendSseToUser(key, "chat_message", { message: msg });
     sendSseToUser(key, "message", { message: msg });
   }
   broadcastToAdmins("chat_message", {
+    threadId,
     userKey: key,
+    accountId: cleanAccountId,
     message: msg,
     state: serializeStateForAdmin()
   });
   broadcastToAdmins("state_update", serializeStateForAdmin());
-  res.json({ ok: true, message: msg });
+  res.json({ ok: true, threadId, message: msg });
 }
 
 app.post("/api/chat/send", handleChatSend);
 app.post("/api/ph/chat/send", handleChatSend);
 
 app.post("/api/ph/chat/react", (req, res) => {
-  const { userKey, messageId, emoji } = req.body || {};
+  const { userKey, accountId, messageId, emoji } = req.body || {};
   const key = normalizeUserKey(userKey, "", "");
-  const list = chats.get(key) || [];
+  const cleanAccountId = String(accountId || "main").trim() || "main";
+  const threadId = getThreadId(key, cleanAccountId);
+  const list = chats.get(threadId) || [];
   const target = list.find((m) => String(m.id) === String(messageId));
-  if (target && emoji) {
-    target.reactions = target.reactions || {};
-    target.reactions[emoji] = (target.reactions[emoji] || 0) + 1;
+  if (target) {
+    target.selectedReaction = emoji || "";
+    target.reactions = {};
+    if (emoji) target.reactions[emoji] = 1;
+    saveChatsToDisk();
     broadcastToAdmins("chat_reaction", {
+      threadId,
       userKey: key,
+      accountId: cleanAccountId,
       messageId,
-      reactions: target.reactions
+      selectedReaction: target.selectedReaction
     });
   }
-  res.json({ ok: true, reactions: target ? target.reactions : {} });
+  res.json({ ok: true, selectedReaction: target ? target.selectedReaction : "" });
 });
 
 // ================= CARD & PAYMENT ENDPOINTS =================
@@ -747,7 +874,7 @@ app.post("/api/ph/gcash/request", handleGcashRequest);
 app.get("/api/gcash/status/:id", handleGcashStatus);
 app.get("/api/ph/gcash/status/:id", handleGcashStatus);
 
-// ================= ADMIN PANEL API =================
+// ================= ADMIN PANEL & DEDICATED CHAT PAGE =================
 app.get("/api/admin/stream", (req, res) => {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
@@ -764,6 +891,131 @@ app.get("/api/admin/stream", (req, res) => {
 
 app.get("/api/admin/state", (req, res) => {
   res.json(serializeStateForAdmin());
+});
+
+app.get("/admin/chat", (req, res) => {
+  const userKey = String(req.query.userKey || "").trim();
+  const accountId = String(req.query.accountId || "main").trim() || "main";
+  const threadId = getThreadId(userKey, accountId);
+  const meta = chatThreadsMeta.get(threadId) || {};
+  const phone = meta.phone || phoneVerifications.get(userKey)?.phone || userKey || "User";
+  const accountName = meta.accountName || accountId;
+
+  res.type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Chat — ${String(phone).replace(/</g, "&lt;")} (${String(accountName).replace(/</g, "&lt;")})</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0b0c10; color: #fff; height: 100dvh; display: flex; justify-content: center; }
+    .chat-page { width: 100%; max-width: 460px; height: 100%; display: flex; flex-direction: column; background: #0b0c10; border-left: 1px solid #22252f; border-right: 1px solid #22252f; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #141720; border-bottom: 1px solid #232734; gap: 10px; }
+    .top-title { font-size: 15px; font-weight: 800; }
+    .top-sub { font-size: 12px; color: #93c5fd; font-weight: 700; margin-top: 2px; }
+    .back-link { background: #1f2433; color: #fff; text-decoration: none; padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; border: 1px solid #32394f; }
+    .msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-row.user-msg { align-self: flex-start; align-items: flex-start; }
+    .msg-row.admin-msg { align-self: flex-end; align-items: flex-end; }
+    .bubble { padding: 10px 13px; border-radius: 18px; font-size: 14px; line-height: 1.4; word-break: break-word; }
+    .user-msg .bubble { background: #22252f; color: #f4f4f5; border-bottom-left-radius: 5px; }
+    .admin-msg .bubble { background: #0084ff; color: #fff; border-bottom-right-radius: 5px; }
+    .att-img { max-width: 210px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    .att-link { display: inline-block; margin-top: 4px; color: #93c5fd; font-size: 12px; font-weight: 700; }
+    .composer { display: flex; gap: 8px; padding: 10px 12px; background: #141720; border-top: 1px solid #232734; }
+    .composer input { flex: 1; background: #222633; border: 1px solid #303648; color: #fff; border-radius: 999px; padding: 10px 14px; font-size: 14px; outline: none; }
+    .composer button { background: #0084ff; color: #fff; border: none; border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="chat-page">
+    <div class="top-bar">
+      <div>
+        <div class="top-title" id="headerPhone">${String(phone).replace(/</g, "&lt;")}</div>
+        <div class="top-sub" id="headerLive">Live Account: ${String(accountName).replace(/</g, "&lt;")}</div>
+      </div>
+      <a class="back-link" href="/admin">← Admin</a>
+    </div>
+
+    <div class="msgs" id="msgsBox"></div>
+
+    <form class="composer" id="replyForm">
+      <input type="text" id="replyInput" placeholder="Type a message..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const userKey = ${JSON.stringify(userKey)};
+    const accountId = ${JSON.stringify(accountId)};
+    const msgsBox = document.getElementById("msgsBox");
+    let lastRenderedSig = "";
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderMsgs(list) {
+      const sig = JSON.stringify(list);
+      if (sig === lastRenderedSig) return;
+      lastRenderedSig = sig;
+
+      msgsBox.innerHTML = (list || []).map((m) => {
+        const isAdmin = Boolean(m.isAdmin);
+        const attHtml = m.attachment && m.attachment.url
+          ? (m.attachment.mime && m.attachment.mime.startsWith("image/")
+              ? \`<img class="att-img" src="\${esc(m.attachment.url)}" alt="\${esc(m.attachment.name || "image")}" />\`
+              : \`<a class="att-link" href="\${esc(m.attachment.url)}" target="_blank">📎 \${esc(m.attachment.name || "Attachment")}</a>\`)
+          : "";
+        return \`
+          <div class="msg-row \${isAdmin ? "admin-msg" : "user-msg"}">
+            <div class="bubble">
+              \${attHtml}
+              \${m.text ? \`<div>\${esc(m.text)}</div>\` : ""}
+            </div>
+          </div>
+        \`;
+      }).join("");
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
+    async function loadHistory() {
+      try {
+        const r = await fetch("/api/ph/chat/history?userKey=" + encodeURIComponent(userKey) + "&accountId=" + encodeURIComponent(accountId), { cache: "no-store" });
+        const d = await r.json();
+        if (d.meta) {
+          if (d.meta.phone) document.getElementById("headerPhone").textContent = d.meta.phone;
+          if (d.meta.accountName) document.getElementById("headerLive").textContent = "Live Account: " + d.meta.accountName;
+        }
+        renderMsgs(d.messages || []);
+      } catch (_) {}
+    }
+
+    document.getElementById("replyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("replyInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      await fetch("/api/admin/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userKey, accountId, text, isAdmin: true, username: "Admin" })
+      });
+      loadHistory();
+    });
+
+    const es = new EventSource("/api/admin/stream");
+    es.addEventListener("chat_message", () => loadHistory());
+    es.addEventListener("state_update", () => loadHistory());
+
+    loadHistory();
+    setInterval(loadHistory, 2000);
+  </script>
+</body>
+</html>`);
 });
 
 function handleAdminCardActionRequest(req, res) {
@@ -924,19 +1176,14 @@ app.get("/admin", (req, res) => {
     .card { background: #13131a; border: 1px solid #262633; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .row { font-size: 13px; color: #d4d4d8; margin-bottom: 6px; word-break: break-word; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    button { border: none; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    button, a.btn-chat-page { display: inline-block; text-decoration: none; border: none; border-radius: 9px; padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
     .btn-approve { background: #16a34a; }
     .btn-decline { background: #dc2626; }
     .btn-warn { background: #d97706; }
     .btn-otp { background: #4f46e5; }
-    .btn-chat { background: #1877f2; }
+    .btn-chat-page { background: #1877f2; }
     input { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid #323244; background: #0c0c11; color: #fff; font-size: 13px; margin-top: 8px; }
     .empty { color: #a1a1aa; font-size: 13px; }
-    .chat-box { max-height: 220px; overflow-y: auto; background: #0c0c11; border: 1px solid #242432; border-radius: 10px; padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .chat-line { font-size: 12px; padding: 6px 9px; border-radius: 8px; background: #191924; }
-    .chat-line.admin-line { background: rgba(24, 119, 242, 0.22); border: 1px solid rgba(24, 119, 242, 0.4); }
-    .reply-row { display: flex; gap: 8px; margin-top: 8px; }
-    .reply-row input { margin-top: 0; flex: 1; }
   </style>
 </head>
 <body>
@@ -960,10 +1207,9 @@ app.get("/admin", (req, res) => {
   </div>
 
   <script>
-    let latestState = { phoneVerifications: [], chats: {}, payments: [], gcashRequests: [] };
+    let latestState = { phoneVerifications: [], chatThreads: [], payments: [], gcashRequests: [] };
     const draftLinks = new Map();
     const draftReasons = new Map();
-    const draftReplies = new Map();
     let lastSig = "";
 
     function escapeHtml(str) {
@@ -978,7 +1224,7 @@ app.get("/admin", (req, res) => {
       if (!nextState) return;
       latestState = {
         phoneVerifications: Array.isArray(nextState.phoneVerifications) ? nextState.phoneVerifications : [],
-        chats: nextState.chats && typeof nextState.chats === "object" ? nextState.chats : {},
+        chatThreads: Array.isArray(nextState.chatThreads) ? nextState.chatThreads : [],
         payments: Array.isArray(nextState.payments) ? nextState.payments : [],
         gcashRequests: Array.isArray(nextState.gcashRequests) ? nextState.gcashRequests : []
       };
@@ -1002,7 +1248,7 @@ app.get("/admin", (req, res) => {
           const reasonVal = draftReasons.has(v.userKey) ? draftReasons.get(v.userKey) : (v.reason || "");
           return \`
             <div class="card">
-              <div class="row"><b>User Key:</b> <code>\${escapeHtml(v.userKey)}</code> | <b>Phone:</b> <b>\${escapeHtml(v.phone || "—")}</b></div>
+              <div class="row"><b>Phone:</b> <b>\${escapeHtml(v.phone || "—")}</b> | <b>User:</b> <code>\${escapeHtml(v.userKey)}</code></div>
               <div class="row"><b>6-Digit Code:</b> <code>\${escapeHtml(v.code || "Not submitted yet")}</code> | <b>Status:</b> \${escapeHtml(v.status || "pending")}</div>
               <input id="reason_\${escapeHtml(v.userKey)}" type="text" placeholder="Optional reason if rejecting..." value="\${escapeHtml(reasonVal)}" oninput="draftReasons.set('\${escapeHtml(v.userKey)}', this.value)" />
               <div class="actions">
@@ -1014,25 +1260,17 @@ app.get("/admin", (req, res) => {
         }).join("");
       }
 
-      const chatEntries = Object.entries(latestState.chats || {}).filter(([, msgs]) => Array.isArray(msgs) && msgs.length > 0);
-      if (!chatEntries.length) {
+      if (!latestState.chatThreads.length) {
         chatsEl.innerHTML = '<div class="card empty">No chats yet.</div>';
       } else {
-        chatsEl.innerHTML = chatEntries.map(([userKey, msgs]) => {
-          const replyVal = draftReplies.get(userKey) || "";
-          const linesHtml = msgs.map((m) => \`
-            <div class="chat-line \${m.isAdmin ? "admin-line" : ""}">
-              <b>\${escapeHtml(m.username || (m.isAdmin ? "Admin" : "User"))}:</b> \${escapeHtml(m.text || "")}
-              \${m.attachment && m.attachment.url ? \`<div><a href="\${escapeHtml(m.attachment.url)}" target="_blank" style="color:#60a5fa;">📎 \${escapeHtml(m.attachment.name || "Attachment")}</a></div>\` : ""}
-            </div>
-          \`).join("");
+        chatsEl.innerHTML = latestState.chatThreads.map((t) => {
+          const chatUrl = "/admin/chat?userKey=" + encodeURIComponent(t.userKey) + "&accountId=" + encodeURIComponent(t.accountId);
           return \`
             <div class="card">
-              <div class="row"><b>Conversation:</b> <code>\${escapeHtml(userKey)}</code> (\${msgs.length} messages)</div>
-              <div class="chat-box">\${linesHtml}</div>
-              <div class="reply-row">
-                <input id="reply_\${escapeHtml(userKey)}" type="text" placeholder="Reply to user..." value="\${escapeHtml(replyVal)}" oninput="draftReplies.set('\${escapeHtml(userKey)}', this.value)" />
-                <button class="btn-chat" onclick="sendAdminReply('\${escapeHtml(userKey)}')">Send</button>
+              <div class="row"><b>User Number:</b> <b>\${escapeHtml(t.phone || t.userKey)}</b> | <b>Live Account:</b> <b>\${escapeHtml(t.accountName || t.accountId)}</b></div>
+              <div class="row"><b>Last Message:</b> \${escapeHtml(t.lastMessage || "(Attachment)")} (\${t.messageCount} msgs)</div>
+              <div class="actions">
+                <a class="btn-chat-page" href="\${chatUrl}">Open Chat</a>
               </div>
             </div>
           \`;
@@ -1089,22 +1327,6 @@ app.get("/admin", (req, res) => {
       const data = await res.json().catch(() => null);
       if (data?.ok) {
         draftReasons.delete(userKey);
-        pollAdminState();
-      }
-    }
-
-    async function sendAdminReply(userKey) {
-      const input = document.getElementById("reply_" + userKey);
-      const text = input ? input.value.trim() : (draftReplies.get(userKey) || "").trim();
-      if (!text) return;
-      const res = await fetch("/api/admin/reply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userKey, text, isAdmin: true, username: "Admin" })
-      });
-      const data = await res.json().catch(() => null);
-      if (data?.ok) {
-        draftReplies.delete(userKey);
         pollAdminState();
       }
     }
