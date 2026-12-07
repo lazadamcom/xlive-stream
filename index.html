@@ -100,6 +100,7 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
       border: 1px solid #1f1f27;
       touch-action: pan-y;
+      user-select: none;
     }
 
     video {
@@ -192,7 +193,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 26;
+      z-index: 30;
       transition: transform 0.15s ease;
     }
 
@@ -278,6 +279,45 @@
       transform: translateY(-1px);
     }
 
+    .suggested-card.more-live-card {
+      background: linear-gradient(160deg, rgba(225, 29, 72, 0.35), rgba(24, 24, 31, 0.96));
+      border: 1.5px dashed rgba(251, 113, 133, 0.75);
+    }
+
+    .more-live-card-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .more-live-card-badge {
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .more-live-card-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .more-live-card-sub {
+      font-size: 9px;
+      color: #fda4af;
+      font-weight: 700;
+    }
+
     .suggested-card img {
       width: 100%;
       height: 100%;
@@ -326,12 +366,12 @@
       justify-content: center;
       text-align: center;
       padding: 24px 24px 76px;
-      background: rgba(7, 7, 12, 0.72);
+      background: rgba(7, 7, 12, 0.78);
       backdrop-filter: blur(6px);
-      z-index: 20;
+      z-index: 25;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
     .paywall-overlay.active {
@@ -1951,6 +1991,32 @@
       updatePrivateCallButtonState();
     }
 
+    function showMoreLiveSlide() {
+      if (isUserSubscribed()) {
+        switchLiveAccount(0, { immediate: true });
+        return;
+      }
+      isMoreLiveSlideActive = true;
+      paywallTriggered = true;
+      try {
+        video.pause();
+      } catch (_) {}
+      video.classList.add("blurred");
+      unmuteBtn.style.display = "none";
+
+      activeStreamerNameEl.textContent = "More Live";
+      paywallIcon.textContent = "🔴";
+      paywallTitle.textContent = "More Live";
+      paywallDesc.textContent = "Many more live streams are available. Subscribe to Philippines VIP to watch More Live.";
+      moreLivePills.style.display = "flex";
+      openSubscribeBtn.textContent = "Subscribe · ₱99";
+
+      paywall.classList.remove("active");
+      void paywall.offsetWidth;
+      paywall.classList.add("active");
+      renderSuggestedAccountsStrip();
+    }
+
     function renderSuggestedAccountsStrip() {
       suggestedStripEl.innerHTML = "";
       LIVE_ACCOUNTS.forEach((acc, idx) => {
@@ -1964,36 +2030,32 @@
             <span class="suggested-name">${acc.name}</span>
           </div>
         `;
-        card.addEventListener("pointerdown", () => {
-          switchLiveAccount(idx, { immediate: true });
-        });
         card.addEventListener("click", (e) => {
           e.preventDefault();
           switchLiveAccount(idx, { immediate: true });
         });
         suggestedStripEl.appendChild(card);
       });
-    }
 
-    function showMoreLiveSlide() {
-      if (isUserSubscribed()) {
-        switchLiveAccount(0, { immediate: true });
-        return;
+      const moreCard = document.createElement("button");
+      moreCard.type = "button";
+      moreCard.className = "suggested-card more-live-card" + (isMoreLiveSlideActive ? " active" : "");
+      moreCard.innerHTML = `
+        <div class="more-live-card-inner">
+          <span class="more-live-card-badge">+MORE</span>
+          <span class="more-live-card-title">More Live</span>
+          <span class="more-live-card-sub">Subscribe ›</span>
+        </div>
+      `;
+      moreCard.addEventListener("click", (e) => {
+        e.preventDefault();
+        showMoreLiveSlide();
+      });
+      suggestedStripEl.appendChild(moreCard);
+
+      if (isMoreLiveSlideActive) {
+        suggestedStripEl.scrollLeft = suggestedStripEl.scrollWidth;
       }
-      isMoreLiveSlideActive = true;
-      paywallTriggered = true;
-      video.pause();
-      video.classList.add("blurred");
-      unmuteBtn.style.display = "none";
-
-      activeStreamerNameEl.textContent = "More Live";
-      paywallIcon.textContent = "🔴";
-      paywallTitle.textContent = "More Live";
-      paywallDesc.textContent = "Many more live streams are available. Subscribe to Philippines VIP to watch More Live.";
-      moreLivePills.style.display = "flex";
-      openSubscribeBtn.textContent = "Subscribe · ₱99";
-      paywall.classList.add("active");
-      renderSuggestedAccountsStrip();
     }
 
     function switchLiveAccount(idx, opts = {}) {
@@ -2048,21 +2110,10 @@
       renderSuggestedAccountsStrip();
     }
 
-    // Horizontal swipe on main video player: swiping forward past last slide enters "More Live"
-    let touchStartX = 0;
-    let touchStartY = 0;
-    mainPlayerWrapperEl.addEventListener("touchstart", (e) => {
-      if (!e.touches || !e.touches[0]) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    mainPlayerWrapperEl.addEventListener("touchend", (e) => {
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+    function handleHorizontalSwipeDelta(dx, dy) {
+      if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
         if (dx < 0) {
+          // Swiping forward (left)
           if (isMoreLiveSlideActive) {
             openFullSubscriptionPage();
           } else if (activeAccountIndex >= LIVE_ACCOUNTS.length - 1) {
@@ -2071,13 +2122,52 @@
             switchLiveAccount(activeAccountIndex + 1, { immediate: true });
           }
         } else {
+          // Swiping backward (right)
           if (isMoreLiveSlideActive) {
             switchLiveAccount(LIVE_ACCOUNTS.length - 1, { immediate: true });
           } else {
-            switchLiveAccount((activeAccountIndex - 1 + LIVE_ACCOUNTS.length) % LIVE_ACCOUNTS.length, { immediate: true });
+            switchLiveAccount(
+              (activeAccountIndex - 1 + LIVE_ACCOUNTS.length) % LIVE_ACCOUNTS.length,
+              { immediate: true }
+            );
           }
         }
       }
+    }
+
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let isPointerSwiping = false;
+
+    mainPlayerWrapperEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || e.target.closest(".paywall-overlay")) return;
+      isPointerSwiping = true;
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+    });
+
+    mainPlayerWrapperEl.addEventListener("pointerup", (e) => {
+      if (!isPointerSwiping) return;
+      isPointerSwiping = false;
+      handleHorizontalSwipeDelta(e.clientX - swipeStartX, e.clientY - swipeStartY);
+    });
+
+    mainPlayerWrapperEl.addEventListener("pointercancel", () => {
+      isPointerSwiping = false;
+    });
+
+    mainPlayerWrapperEl.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    mainPlayerWrapperEl.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      handleHorizontalSwipeDelta(
+        e.changedTouches[0].clientX - swipeStartX,
+        e.changedTouches[0].clientY - swipeStartY
+      );
     }, { passive: true });
 
     video.addEventListener("ended", () => {
