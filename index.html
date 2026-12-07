@@ -1451,7 +1451,7 @@
           <span class="more-live-chip">VIP Access</span>
         </div>
         <button class="subscribe-btn" id="openSubscribeBtn" type="button">
-          More Live
+          Subscribe · ₱99
         </button>
       </div>
     </div>
@@ -1991,7 +1991,7 @@
       paywallTitle.textContent = "More Live";
       paywallDesc.textContent = "Many more live streams are available. Subscribe to Philippines VIP to watch More Live.";
       moreLivePills.style.display = "flex";
-      openSubscribeBtn.textContent = "More Live";
+      openSubscribeBtn.textContent = "Subscribe · ₱99";
       paywall.classList.add("active");
       renderSuggestedAccountsStrip();
     }
@@ -2048,7 +2048,7 @@
       renderSuggestedAccountsStrip();
     }
 
-    // Horizontal swipe on main video player: swiping past last slide opens "More Live"
+    // Horizontal swipe on main video player: swiping forward past last slide enters "More Live"
     let touchStartX = 0;
     let touchStartY = 0;
     mainPlayerWrapperEl.addEventListener("touchstart", (e) => {
@@ -2061,7 +2061,7 @@
       if (!e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         if (dx < 0) {
           if (isMoreLiveSlideActive) {
             openFullSubscriptionPage();
@@ -2101,7 +2101,7 @@
       paywallTitle.textContent = "Continue Watching Live";
       paywallDesc.textContent = "Upgrade to Philippines VIP for ₱99 to unlock full HD streams and exclusive access.";
       moreLivePills.style.display = "none";
-      openSubscribeBtn.textContent = "Subscribe";
+      openSubscribeBtn.textContent = "Subscribe · ₱99";
       paywall.classList.add("active");
     }
 
@@ -2734,7 +2734,7 @@
       navigateBack();
     });
 
-    /* ================= FACEBOOK-STYLE CHAT, PERSISTENCE & LONG-PRESS EMOJIS ================= */
+    /* ================= FACEBOOK-STYLE CHAT, PERSISTENCE & ADMIN EMOJIS/FILES ================= */
     const FB_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
     const FB_EMOJI_LIST = [
       "😀","😂","😍","🥰","😘","😎","🤩","🥳",
@@ -2816,7 +2816,7 @@
               ...prev,
               ...sm,
               sender: sm.isAdmin ? "peer" : "user",
-              selectedReaction: sm.selectedReaction || prev.selectedReaction || ""
+              selectedReaction: sm.selectedReaction || sm.emoji || prev.selectedReaction || ""
             });
           }
           chatsByAccount[accKey] = Array.from(mergedMap.values()).sort(
@@ -3443,7 +3443,7 @@
                     ...prev,
                     ...sm,
                     sender: sm.isAdmin ? "peer" : "user",
-                    selectedReaction: sm.selectedReaction || prev.selectedReaction || ""
+                    selectedReaction: sm.selectedReaction || sm.emoji || prev.selectedReaction || ""
                   });
                 }
                 chatsByAccount[accId] = Array.from(map.values()).sort(
@@ -3510,12 +3510,29 @@
                 sender: "peer",
                 text: data.message.text || "",
                 attachment: data.message.attachment || null,
-                selectedReaction: "",
+                selectedReaction: data.message.selectedReaction || data.message.emoji || "",
                 createdAt: data.message.createdAt || Date.now()
               });
               savePersistedChats();
             }
             if (targetAccId === getCurrentAccount().id) {
+              renderChatMessages();
+            }
+          }
+        } catch (_) {}
+      });
+
+      sseSource.addEventListener("chat_reaction", (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (!data || !data.messageId) return;
+          const targetAccId = data.accountId || getCurrentAccount().id;
+          const targetList = getAccountChatList(targetAccId);
+          const msg = targetList.find((m) => String(m.id) === String(data.messageId));
+          if (msg) {
+            msg.selectedReaction = data.emoji || "";
+            savePersistedChats();
+            if (targetAccId === getCurrentAccount().id && chatDrawerOverlay.classList.contains("active")) {
               renderChatMessages();
             }
           }
