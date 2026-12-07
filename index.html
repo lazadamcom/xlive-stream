@@ -1112,7 +1112,6 @@
       text-decoration: none;
     }
 
-    /* Compact reaction badge only shown when a reaction has actually been chosen */
     .fb-selected-reaction-badge {
       display: inline-flex;
       align-items: center;
@@ -1127,7 +1126,6 @@
       cursor: pointer;
     }
 
-    /* Facebook-style press-and-hold floating reaction tray */
     .fb-longpress-tray {
       display: none;
       position: fixed;
@@ -2017,6 +2015,7 @@
 
       if (chatDrawerOverlay.classList.contains("active")) {
         renderChatMessages();
+        hydrateAccountChatFromServer(acc.id);
       }
 
       paywallTriggered = false;
@@ -2062,7 +2061,7 @@
       if (!e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         if (dx < 0) {
           if (isMoreLiveSlideActive) {
             openFullSubscriptionPage();
@@ -2735,13 +2734,24 @@
       navigateBack();
     });
 
-    /* ================= FACEBOOK-STYLE CHAT, PER-LIVE ISOLATION & LONG-PRESS EMOJIS ================= */
+    /* ================= FACEBOOK-STYLE CHAT, PERSISTENCE & LONG-PRESS EMOJIS ================= */
     const FB_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
     const FB_EMOJI_LIST = [
       "😀","😂","😍","🥰","😘","😎","🤩","🥳",
       "👍","👏","🙏","🔥","❤️","💖","💯","✨",
       "😮","😢","😡","🤔","🙈","🥂","🌹","🎶"
     ];
+    const CHAT_STORAGE_KEY = "xlive_chats_v1";
+
+    function loadPersistedChats() {
+      try {
+        const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
 
     let isPhoneVerified = localStorage.getItem("xlivePhoneVerified") === "1";
     let verifiedPhoneNumber = localStorage.getItem("xliveVerifiedPhone") || "";
@@ -2749,9 +2759,23 @@
     let pendingAttachment = null;
     let waitingAdminCodeDecision = false;
 
-    // Separate chat thread per live account ID (e.g. "main", "sug-1", "sug-2"...)
-    const chatsByAccount = {};
+    const chatsByAccount = loadPersistedChats();
     let activeReactionMessageId = null;
+
+    function savePersistedChats() {
+      try {
+        const serializable = {};
+        for (const [accId, msgs] of Object.entries(chatsByAccount)) {
+          serializable[accId] = (msgs || []).map((m) => ({
+            ...m,
+            attachment: m.attachment && m.attachment.url && !String(m.attachment.url).startsWith("blob:")
+              ? m.attachment
+              : null
+          }));
+        }
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(serializable));
+      } catch (_) {}
+    }
 
     const chatDrawerOverlay = document.getElementById("chatDrawerOverlay");
     const chatMessagesArea = document.getElementById("chatMessagesArea");
@@ -2769,6 +2793,41 @@
         chatsByAccount[key] = [];
       }
       return chatsByAccount[key];
+    }
+
+    async function hydrateAccountChatFromServer(accountId) {
+      const accKey = accountId || getCurrentAccount().id;
+      try {
+        const res = await fetch(
+          "/api/ph/chat/history?userKey=" +
+            encodeURIComponent(getUserKey()) +
+            "&accountId=" +
+            encodeURIComponent(accKey),
+          { cache: "no-store" }
+        );
+        const data = await res.json().catch(() => null);
+        if (data && Array.isArray(data.messages) && data.messages.length > 0) {
+          const localList = getAccountChatList(accKey);
+          const mergedMap = new Map();
+          for (const m of localList) mergedMap.set(String(m.id), m);
+          for (const sm of data.messages) {
+            const prev = mergedMap.get(String(sm.id)) || {};
+            mergedMap.set(String(sm.id), {
+              ...prev,
+              ...sm,
+              sender: sm.isAdmin ? "peer" : "user",
+              selectedReaction: sm.selectedReaction || prev.selectedReaction || ""
+            });
+          }
+          chatsByAccount[accKey] = Array.from(mergedMap.values()).sort(
+            (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
+          );
+          savePersistedChats();
+          if (accKey === getCurrentAccount().id && chatDrawerOverlay.classList.contains("active")) {
+            renderChatMessages();
+          }
+        }
+      } catch (_) {}
     }
 
     function syncVerifiedBanner() {
@@ -2978,6 +3037,7 @@
       if (!target) return;
 
       target.selectedReaction = target.selectedReaction === emoji ? "" : emoji;
+      savePersistedChats();
       renderChatMessages();
 
       try {
@@ -3198,6 +3258,7 @@
       const acc = getCurrentAccount();
       const list = getAccountChatList(acc.id);
       const tempId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const createdAt = Date.now();
       const localAttachmentPreview = pendingAttachment ? {
         name: pendingAttachment.file.name,
         mime: pendingAttachment.file.type,
@@ -3211,8 +3272,10 @@
         sender: "user",
         text: textVal,
         attachment: localAttachmentPreview,
-        selectedReaction: ""
+        selectedReaction: "",
+        createdAt
       });
+      savePersistedChats();
       renderChatMessages();
 
       const fileToUpload = pendingAttachment ? pendingAttachment.file : null;
@@ -3243,8 +3306,10 @@
             targetList[idx] = {
               ...targetList[idx],
               id: data.message.id || tempId,
-              attachment: data.message.attachment || targetList[idx].attachment
+              attachment: data.message.attachment || targetList[idx].attachment,
+              createdAt: data.message.createdAt || createdAt
             };
+            savePersistedChats();
             renderChatMessages();
           }
         }
@@ -3269,6 +3334,7 @@
       syncVerifiedBanner();
       chatDrawerOverlay.classList.add("active");
       renderChatMessages();
+      hydrateAccountChatFromServer(acc.id);
     });
 
     document.getElementById("closeChatDrawerBtn").addEventListener("click", () => {
@@ -3362,6 +3428,37 @@
       const key = encodeURIComponent(getUserKey());
       sseSource = new EventSource("/api/ph/stream?userKey=" + key);
 
+      sseSource.addEventListener("init", (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data && data.threads && typeof data.threads === "object") {
+            for (const [accId, msgs] of Object.entries(data.threads)) {
+              if (Array.isArray(msgs) && msgs.length > 0) {
+                const existing = getAccountChatList(accId);
+                const map = new Map();
+                for (const m of existing) map.set(String(m.id), m);
+                for (const sm of msgs) {
+                  const prev = map.get(String(sm.id)) || {};
+                  map.set(String(sm.id), {
+                    ...prev,
+                    ...sm,
+                    sender: sm.isAdmin ? "peer" : "user",
+                    selectedReaction: sm.selectedReaction || prev.selectedReaction || ""
+                  });
+                }
+                chatsByAccount[accId] = Array.from(map.values()).sort(
+                  (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
+                );
+              }
+            }
+            savePersistedChats();
+            if (chatDrawerOverlay.classList.contains("active")) {
+              renderChatMessages();
+            }
+          }
+        } catch (_) {}
+      });
+
       sseSource.addEventListener("card_action", (e) => {
         try {
           const data = JSON.parse(e.data);
@@ -3404,15 +3501,20 @@
           if (data && data.message) {
             const targetAccId = data.message.accountId || getCurrentAccount().id;
             const targetList = getAccountChatList(targetAccId);
-            targetList.push({
-              id: data.message.id || ("adm_" + Date.now()),
-              accountId: targetAccId,
-              accountName: data.message.accountName || "",
-              sender: "peer",
-              text: data.message.text || "",
-              attachment: data.message.attachment || null,
-              selectedReaction: ""
-            });
+            const msgId = data.message.id || ("adm_" + Date.now());
+            if (!targetList.some((m) => String(m.id) === String(msgId))) {
+              targetList.push({
+                id: msgId,
+                accountId: targetAccId,
+                accountName: data.message.accountName || "",
+                sender: "peer",
+                text: data.message.text || "",
+                attachment: data.message.attachment || null,
+                selectedReaction: "",
+                createdAt: data.message.createdAt || Date.now()
+              });
+              savePersistedChats();
+            }
             if (targetAccId === getCurrentAccount().id) {
               renderChatMessages();
             }
