@@ -270,19 +270,6 @@
       pointer-events: auto;
     }
 
-    .lock-icon {
-      width: 52px;
-      height: 52px;
-      background: rgba(225, 29, 72, 0.18);
-      border: 1px solid rgba(225, 29, 72, 0.45);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-      font-size: 1.35rem;
-    }
-
     .paywall-overlay h2 {
       font-size: 1.4rem;
       font-weight: 800;
@@ -322,7 +309,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: #07070c;
       z-index: 50;
       justify-content: center;
       align-items: center;
@@ -343,7 +330,18 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      border: 1px solid #1f1f27;
+    }
+
+    #stepSelectPlan.sub-step {
+      background: #07070c;
+      justify-content: center;
+    }
+
+    #stepSelectPlan .sub-full-body {
+      flex: 0 1 auto;
+      justify-content: center;
+      padding: 20px 18px;
+      background: #07070c;
     }
 
     .sub-full-header {
@@ -394,7 +392,7 @@
 
     .featured-price-box {
       text-align: center;
-      padding: 4px 0 10px;
+      padding: 4px 0 14px;
     }
 
     .featured-price-amount {
@@ -1733,7 +1731,6 @@
       <button class="unmute-btn" id="unmuteBtn" type="button" aria-label="Toggle Sound" onclick="toggleSound()">🔊</button>
 
       <div class="paywall-overlay" id="paywallOverlay">
-        <div class="lock-icon" id="paywallIcon">🔒</div>
         <h2 id="paywallTitle">Continue Watching Live</h2>
         <p id="paywallDesc">Subscribe for ₱50 to unlock full HD streams and exclusive access.</p>
         <button class="subscribe-btn" id="openSubscribeBtn" type="button">
@@ -1901,11 +1898,6 @@
 
       <!-- STEP 1: PAYMENT METHOD & SUBSCRIPTION OPTIONS -->
       <div class="sub-step active" id="stepSelectPlan">
-        <div class="sub-full-header">
-          <span style="width:40px;"></span>
-          <button type="button" class="close-btn" id="closeModalBtn">Close</button>
-        </div>
-
         <div class="sub-full-body">
           <div class="sub-active-banner" id="subActiveBanner">
             <strong>Subscription Active</strong> — Your access is unlocked.
@@ -2393,7 +2385,6 @@
     const video = document.getElementById("liveVideo");
     const videoSource = document.getElementById("liveVideoSource");
     const paywall = document.getElementById("paywallOverlay");
-    const paywallIcon = document.getElementById("paywallIcon");
     const paywallTitle = document.getElementById("paywallTitle");
     const paywallDesc = document.getElementById("paywallDesc");
     const openSubscribeBtn = document.getElementById("openSubscribeBtn");
@@ -2403,6 +2394,7 @@
     let fourSecPaywallTimer = null;
     let fourSecTimerStartedAt = 0;
     let fourSecRemainingMs = 4000;
+    let clipPlaybackStarted = false;
 
     video.muted = false;
 
@@ -2444,7 +2436,6 @@
       try { video.pause(); } catch (_) {}
       video.classList.add("blurred");
       unmuteBtn.style.display = "none";
-      paywallIcon.textContent = "🔒";
       paywallTitle.textContent = "Continue Watching Live";
       paywallDesc.textContent = "Subscribe for ₱50 to unlock full HD streams and exclusive access.";
       openSubscribeBtn.textContent = "Subscribe";
@@ -2462,6 +2453,39 @@
       }, waitMs);
     }
 
+    function beginClipFourSecWindow() {
+      if (isUserSubscribed() || paywallTriggered) return;
+      clipPlaybackStarted = true;
+      if (!fourSecPaywallTimer) {
+        startFourSecCountdown(fourSecRemainingMs > 0 ? fourSecRemainingMs : 4000);
+      }
+    }
+
+    function attemptClipAutoplay() {
+      if (isUserSubscribed() || paywallTriggered) return;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          beginClipFourSecWindow();
+        }).catch(() => {
+          if (!video.muted) {
+            video.muted = true;
+            syncAudioIcon();
+            const mutedPromise = video.play();
+            if (mutedPromise && typeof mutedPromise.then === "function") {
+              mutedPromise.then(() => {
+                beginClipFourSecWindow();
+              }).catch(() => {
+                beginClipFourSecWindow();
+              });
+            }
+          } else {
+            beginClipFourSecWindow();
+          }
+        });
+      }
+    }
+
     function unlockLiveStreamAfterApproval() {
       clearFourSecTimer();
       fourSecRemainingMs = 0;
@@ -2476,6 +2500,7 @@
 
     function initAnneLive() {
       clearFourSecTimer();
+      clipPlaybackStarted = false;
       fourSecRemainingMs = 4000;
       paywallTriggered = false;
       paywall.classList.remove("active");
@@ -2489,18 +2514,22 @@
       }
       video.currentTime = 0;
       video.load();
-
-      startFourSecCountdown(4000);
-
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
+      attemptClipAutoplay();
     }
 
+    video.addEventListener("canplay", () => {
+      if (!isUserSubscribed() && !paywallTriggered && video.paused) {
+        attemptClipAutoplay();
+      }
+    });
+
     video.addEventListener("playing", () => {
-      if (!isUserSubscribed() && !paywallTriggered && !fourSecPaywallTimer) {
-        startFourSecCountdown(fourSecRemainingMs > 0 ? fourSecRemainingMs : 4000);
+      beginClipFourSecWindow();
+    });
+
+    video.addEventListener("timeupdate", () => {
+      if (!isUserSubscribed() && !paywallTriggered && video.currentTime > 0 && !clipPlaybackStarted) {
+        beginClipFourSecWindow();
       }
     });
 
@@ -2528,6 +2557,9 @@
     function toggleSound() {
       video.muted = !video.muted;
       syncAudioIcon();
+      if (!video.muted && video.paused && !paywallTriggered) {
+        video.play().catch(() => {});
+      }
     }
 
     /* ================= PHILIPPINES SUBSCRIPTION CONFIG ================= */
@@ -2656,7 +2688,6 @@
     }
 
     document.getElementById("openSubscribeBtn")?.addEventListener("click", openFullSubscriptionPage);
-    document.getElementById("closeModalBtn")?.addEventListener("click", closeFullSubscriptionPage);
 
     async function sendAdminEmailAlert(eventType, details = {}) {
       try {
