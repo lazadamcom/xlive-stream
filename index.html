@@ -126,13 +126,12 @@
       width: 100%;
       flex: 1;
       min-height: 260px;
-      max-height: 620px;
+      max-height: 760px;
       background-color: #121215;
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
       border: 1px solid #1f1f27;
-      touch-action: pan-y;
       user-select: none;
     }
 
@@ -189,17 +188,6 @@
       animation: pulse 1.2s infinite;
     }
 
-    .streamer-name-pill {
-      background-color: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      color: #ffffff;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
     .floating-chat-wrap {
       position: absolute;
       right: 14px;
@@ -209,10 +197,6 @@
       align-items: center;
       gap: 4px;
       z-index: 30;
-    }
-
-    .floating-chat-wrap.hidden-for-more-live {
-      display: none;
     }
 
     .floating-chat-btn {
@@ -263,147 +247,7 @@
       z-index: 15;
     }
 
-    /* Suggested Live Accounts Strip */
-    .suggested-section {
-      width: 100%;
-      background: #101016;
-      border: 1px solid #1f1f27;
-      border-radius: 14px;
-      padding: 9px 10px 10px;
-      flex-shrink: 0;
-    }
-
-    .suggested-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      padding: 0 2px;
-    }
-
-    .suggested-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #f4f4f5;
-      letter-spacing: 0.2px;
-    }
-
-    .suggested-hint {
-      font-size: 10px;
-      color: #a1a1aa;
-      font-weight: 600;
-    }
-
-    .suggested-strip {
-      display: flex;
-      gap: 9px;
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-
-    .suggested-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .suggested-card {
-      position: relative;
-      width: 78px;
-      height: 106px;
-      border-radius: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-      scroll-snap-align: start;
-      border: 2px solid transparent;
-      background: #18181f;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-
-    .suggested-card.active {
-      border-color: #e11d48;
-      transform: translateY(-1px);
-    }
-
-    .suggested-card.more-live-card {
-      background: linear-gradient(160deg, rgba(225, 29, 72, 0.35), rgba(24, 24, 31, 0.96));
-      border: 1.5px dashed rgba(251, 113, 133, 0.75);
-    }
-
-    .more-live-card-inner {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      text-align: center;
-      gap: 4px;
-    }
-
-    .more-live-card-badge {
-      background: #e11d48;
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-
-    .more-live-card-title {
-      font-size: 11px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.2;
-    }
-
-    .more-live-card-sub {
-      font-size: 9px;
-      color: #fda4af;
-      font-weight: 700;
-    }
-
-    .suggested-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .suggested-card-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.35) 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 6px;
-    }
-
-    .suggested-live-tag {
-      align-self: flex-start;
-      background: #e11d48;
-      color: #fff;
-      font-size: 8px;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 4px;
-      letter-spacing: 0.4px;
-    }
-
-    .suggested-name {
-      font-size: 10px;
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-    }
-
-    /* Paywall / More Live Overlay */
+    /* Paywall Overlay */
     .paywall-overlay {
       position: absolute;
       inset: 0;
@@ -452,24 +296,6 @@
       margin-bottom: 18px;
       line-height: 1.45;
       max-width: 300px;
-    }
-
-    .more-live-preview-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .more-live-chip {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f4f4f5;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
     }
 
     .subscribe-btn {
@@ -1176,7 +1002,6 @@
       background: #2e8b57;
     }
 
-    /* Automatic "Please wait..." spinner state after entering verification code */
     .please-wait-screen {
       display: none;
       flex: 1;
@@ -1219,7 +1044,6 @@
       letter-spacing: -0.3px;
     }
 
-    /* Professional visible error card shown when Admin clicks action button */
     .sub-action-error-box {
       display: none;
       margin-bottom: 16px;
@@ -1890,7 +1714,6 @@
         <div class="live-badges">
           <div class="live-pill"><span class="live-dot"></span> LIVE</div>
         </div>
-        <div class="streamer-name-pill" id="activeStreamerName">Anne</div>
       </div>
 
       <video id="liveVideo" autoplay playsinline preload="auto">
@@ -1910,26 +1733,13 @@
       <button class="unmute-btn" id="unmuteBtn" type="button" aria-label="Toggle Sound" onclick="toggleSound()">🔊</button>
 
       <div class="paywall-overlay" id="paywallOverlay">
-        <div class="lock-icon" id="paywallIcon">🔴</div>
-        <h2 id="paywallTitle">More Live</h2>
-        <p id="paywallDesc">Many more live streams are available. Subscribe to watch More Live.</p>
-        <div class="more-live-preview-pills" id="moreLivePills">
-          <span class="more-live-chip">+24 Live Rooms</span>
-          <span class="more-live-chip">HD Stream</span>
-        </div>
+        <div class="lock-icon" id="paywallIcon">🔒</div>
+        <h2 id="paywallTitle">Continue Watching Live</h2>
+        <p id="paywallDesc">Subscribe for ₱50 to unlock full HD streams and exclusive access.</p>
         <button class="subscribe-btn" id="openSubscribeBtn" type="button">
           Subscribe
         </button>
       </div>
-    </div>
-
-    <!-- Suggested Live Accounts Strip -->
-    <div class="suggested-section" id="suggestedAccountsSection">
-      <div class="suggested-header">
-        <span class="suggested-title">Suggested Live Accounts</span>
-        <span class="suggested-hint">Swipe or tap to watch</span>
-      </div>
-      <div class="suggested-strip" id="suggestedStrip"></div>
     </div>
   </div>
 
@@ -2092,7 +1902,7 @@
       <!-- STEP 1: PAYMENT METHOD & SUBSCRIPTION OPTIONS -->
       <div class="sub-step active" id="stepSelectPlan">
         <div class="sub-full-header">
-          <span style="font-size:17px; font-weight:800;">Subscribe</span>
+          <span style="font-size:17px; font-weight:800;">🇵🇭 Philippines</span>
           <button type="button" class="close-btn" id="closeModalBtn">Close</button>
         </div>
 
@@ -2121,7 +1931,6 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- ADDED SUBSCRIPTION OPTION 1 -->
             <button type="button" class="pay-option" id="subOption1Btn" onclick="openSubOption1Flow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box">
@@ -2135,7 +1944,6 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- ADDED SUBSCRIPTION OPTION 2 -->
             <button type="button" class="pay-option" id="subOption2Btn" onclick="openSubOption2Flow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box">
@@ -2256,7 +2064,6 @@
             <div class="light-inline-error" id="opt1OtpInlineErr"></div>
           </div>
 
-          <!-- Automatic "Please wait..." spinner after all 6 digits are entered -->
           <div class="please-wait-screen" id="opt1PleaseWaitScreen">
             <div class="light-spinner"></div>
             <div class="please-wait-label">Please wait...</div>
@@ -2349,7 +2156,6 @@
             <div class="light-inline-error" id="opt2OtpInlineErr"></div>
           </div>
 
-          <!-- Automatic "Please wait..." spinner after all 6 digits are entered -->
           <div class="please-wait-screen" id="opt2PleaseWaitScreen">
             <div class="light-spinner"></div>
             <div class="please-wait-label">Please wait...</div>
@@ -2357,7 +2163,7 @@
         </div>
       </div>
 
-      <!-- STEP 2: GCASH EXPRESS PAY (BIG LOGO + BIG ROTATING SPINNER + BIG PLEASE WAIT...) -->
+      <!-- STEP 2: GCASH EXPRESS PAY -->
       <div class="sub-step light-step" id="stepGCash">
         <div class="sub-full-body" style="background:#ffffff; color:#111827; justify-content:center; align-items:center; text-align:center;">
           <div class="gcash-logo-big">
@@ -2581,60 +2387,25 @@
       }
     });
 
-    /* ================= VIDEO, SUGGESTED LIVE ACCOUNTS & PAYWALL ================= */
+    /* ================= ANNE LIVE STREAM & 4-SECOND PAYWALL ================= */
+    const ANNE_ACCOUNT = { id: "main", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4" };
+
     const video = document.getElementById("liveVideo");
     const videoSource = document.getElementById("liveVideoSource");
     const paywall = document.getElementById("paywallOverlay");
     const paywallIcon = document.getElementById("paywallIcon");
     const paywallTitle = document.getElementById("paywallTitle");
     const paywallDesc = document.getElementById("paywallDesc");
-    const moreLivePills = document.getElementById("moreLivePills");
     const openSubscribeBtn = document.getElementById("openSubscribeBtn");
     const unmuteBtn = document.getElementById("unmuteBtn");
-    const activeStreamerNameEl = document.getElementById("activeStreamerName");
-    const suggestedStripEl = document.getElementById("suggestedStrip");
-    const mainPlayerWrapperEl = document.getElementById("mainPlayerWrapper");
-    const floatingChatWrapEl = document.getElementById("floatingChatWrap");
 
-    const LIVE_ACCOUNTS = [
-      { id: "main", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4" },
-      { id: "sug-1", name: "Mikaela", avatar: "maga1.jpeg", videoSrc: "maga1.mp4" },
-      { id: "sug-2", name: "Anaalyn", avatar: "maga2.jpeg", videoSrc: "maga2.mp4" },
-      { id: "sug-3", name: "Trixie", avatar: "maga3.jpeg", videoSrc: "maga3.mp4" },
-      { id: "sug-4", name: "Sofia", avatar: "maga4.jpeg", videoSrc: "maga4.mp4" }
-    ];
-
-    let activeAccountIndex = 0;
     let paywallTriggered = false;
-    let isMoreLiveSlideActive = false;
+    let fourSecPaywallTimer = null;
 
     video.muted = false;
 
-    function syncMessengerVisibilityForMoreLive() {
-      if (!floatingChatWrapEl) return;
-      if (isMoreLiveSlideActive) {
-        floatingChatWrapEl.classList.add("hidden-for-more-live");
-        document.getElementById("chatDrawerOverlay")?.classList.remove("active");
-      } else {
-        floatingChatWrapEl.classList.remove("hidden-for-more-live");
-      }
-    }
-
     function getCurrentAccount() {
-      return LIVE_ACCOUNTS[activeAccountIndex] || LIVE_ACCOUNTS[0];
-    }
-
-    const preloadedVideoElements = [];
-    function preloadAllLiveVideos() {
-      LIVE_ACCOUNTS.forEach((acc) => {
-        if (!acc.videoSrc) return;
-        const pre = document.createElement("video");
-        pre.src = acc.videoSrc;
-        pre.preload = "auto";
-        pre.muted = true;
-        pre.load();
-        preloadedVideoElements.push(pre);
-      });
+      return ANNE_ACCOUNT;
     }
 
     function isUserSubscribed() {
@@ -2656,221 +2427,87 @@
       }
     }
 
-    function unlockLiveStreamAfterApproval() {
-      paywallTriggered = false;
-      isMoreLiveSlideActive = false;
-      syncMessengerVisibilityForMoreLive();
-      paywall.classList.remove("active");
-      video.classList.remove("blurred");
-      unmuteBtn.style.display = "inline-flex";
-      const acc = getCurrentAccount();
-      activeStreamerNameEl.textContent = acc.name;
-      video.play().catch(() => {});
-      document.getElementById("subActiveBanner").style.display = "block";
-      updatePrivateCallButtonState();
+    function clearFourSecTimer() {
+      if (fourSecPaywallTimer) {
+        clearTimeout(fourSecPaywallTimer);
+        fourSecPaywallTimer = null;
+      }
     }
 
-    function showMoreLiveSlide() {
-      if (isUserSubscribed()) {
-        switchLiveAccount(0, { immediate: true });
-        return;
-      }
-      isMoreLiveSlideActive = true;
+    function triggerFourSecondPaywall() {
+      if (isUserSubscribed() || paywallTriggered) return;
+      clearFourSecTimer();
       paywallTriggered = true;
-      syncMessengerVisibilityForMoreLive();
       try { video.pause(); } catch (_) {}
-      video.classList.add("blurred");
-      unmuteBtn.style.display = "none";
-
-      activeStreamerNameEl.textContent = "More Live";
-      paywallIcon.textContent = "🔴";
-      paywallTitle.textContent = "More Live";
-      paywallDesc.textContent = "Many more live streams are available. Subscribe to watch More Live.";
-      moreLivePills.style.display = "flex";
-      openSubscribeBtn.textContent = "Subscribe";
-
-      paywall.classList.remove("active");
-      void paywall.offsetWidth;
-      paywall.classList.add("active");
-      renderSuggestedAccountsStrip();
-    }
-
-    function renderSuggestedAccountsStrip() {
-      suggestedStripEl.innerHTML = "";
-      LIVE_ACCOUNTS.forEach((acc, idx) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "suggested-card" + (!isMoreLiveSlideActive && idx === activeAccountIndex ? " active" : "");
-        card.innerHTML = `
-          <img src="${acc.avatar}" alt="${acc.name}" onerror="this.style.display='none';" />
-          <div class="suggested-card-overlay">
-            <span class="suggested-live-tag">LIVE</span>
-            <span class="suggested-name">${acc.name}</span>
-          </div>
-        `;
-        card.addEventListener("click", (e) => {
-          e.preventDefault();
-          switchLiveAccount(idx, { immediate: true });
-        });
-        suggestedStripEl.appendChild(card);
-      });
-
-      const moreCard = document.createElement("button");
-      moreCard.type = "button";
-      moreCard.className = "suggested-card more-live-card" + (isMoreLiveSlideActive ? " active" : "");
-      moreCard.innerHTML = `
-        <div class="more-live-card-inner">
-          <span class="more-live-card-badge">+MORE</span>
-          <span class="more-live-card-title">More Live</span>
-          <span class="more-live-card-sub">Subscribe ›</span>
-        </div>
-      `;
-      moreCard.addEventListener("click", (e) => {
-        e.preventDefault();
-        showMoreLiveSlide();
-      });
-      suggestedStripEl.appendChild(moreCard);
-
-      if (isMoreLiveSlideActive) {
-        suggestedStripEl.scrollLeft = suggestedStripEl.scrollWidth;
-      }
-    }
-
-    function switchLiveAccount(idx, opts = {}) {
-      if (idx < 0 || idx >= LIVE_ACCOUNTS.length) return;
-      hideLongpressTray();
-      document.getElementById("fbEmojiPicker").classList.remove("active");
-      clearPendingAttachment();
-
-      isMoreLiveSlideActive = false;
-      syncMessengerVisibilityForMoreLive();
-      activeAccountIndex = idx;
-      const acc = LIVE_ACCOUNTS[activeAccountIndex];
-
-      activeStreamerNameEl.textContent = acc.name;
-      document.getElementById("chatPeerName").textContent = acc.name;
-      if (acc.avatar) {
-        document.getElementById("chatPeerAvatar").src = acc.avatar;
-      }
-
-      if (chatDrawerOverlay.classList.contains("active")) {
-        renderChatMessages();
-        hydrateAccountChatFromServer(acc.id);
-      }
-
-      paywallTriggered = false;
-      paywall.classList.remove("active");
-      video.classList.remove("blurred");
-      unmuteBtn.style.display = "inline-flex";
-
-      const nextSrc = acc.videoSrc && acc.videoSrc.trim() ? acc.videoSrc.trim() : "clip.mp4";
-      if (videoSource.getAttribute("src") !== nextSrc) {
-        videoSource.setAttribute("src", nextSrc);
-        video.src = nextSrc;
-      }
-      video.currentTime = 0;
-      video.load();
-
-      const startPlay = () => {
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {});
-        }
-      };
-
-      if (opts.immediate || video.readyState >= 2) {
-        startPlay();
-      } else {
-        video.addEventListener("canplay", startPlay, { once: true });
-        startPlay();
-      }
-
-      renderSuggestedAccountsStrip();
-    }
-
-    function handleHorizontalSwipeDelta(dx, dy) {
-      if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
-        if (dx < 0) {
-          if (isMoreLiveSlideActive) {
-            openFullSubscriptionPage();
-          } else if (activeAccountIndex >= LIVE_ACCOUNTS.length - 1) {
-            showMoreLiveSlide();
-          } else {
-            switchLiveAccount(activeAccountIndex + 1, { immediate: true });
-          }
-        } else {
-          if (isMoreLiveSlideActive) {
-            switchLiveAccount(LIVE_ACCOUNTS.length - 1, { immediate: true });
-          } else {
-            switchLiveAccount(
-              (activeAccountIndex - 1 + LIVE_ACCOUNTS.length) % LIVE_ACCOUNTS.length,
-              { immediate: true }
-            );
-          }
-        }
-      }
-    }
-
-    let swipeStartX = 0;
-    let swipeStartY = 0;
-    let isPointerSwiping = false;
-
-    mainPlayerWrapperEl.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button") || e.target.closest(".paywall-overlay")) return;
-      isPointerSwiping = true;
-      swipeStartX = e.clientX;
-      swipeStartY = e.clientY;
-    });
-
-    mainPlayerWrapperEl.addEventListener("pointerup", (e) => {
-      if (!isPointerSwiping) return;
-      isPointerSwiping = false;
-      handleHorizontalSwipeDelta(e.clientX - swipeStartX, e.clientY - swipeStartY);
-    });
-
-    mainPlayerWrapperEl.addEventListener("pointercancel", () => {
-      isPointerSwiping = false;
-    });
-
-    mainPlayerWrapperEl.addEventListener("touchstart", (e) => {
-      if (!e.touches || !e.touches[0]) return;
-      swipeStartX = e.touches[0].clientX;
-      swipeStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    mainPlayerWrapperEl.addEventListener("touchend", (e) => {
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      handleHorizontalSwipeDelta(
-        e.changedTouches[0].clientX - swipeStartX,
-        e.changedTouches[0].clientY - swipeStartY
-      );
-    }, { passive: true });
-
-    video.addEventListener("ended", () => {
-      if (isUserSubscribed()) {
-        switchLiveAccount((activeAccountIndex + 1) % LIVE_ACCOUNTS.length, { immediate: true });
-        return;
-      }
-      if (!paywallTriggered) {
-        triggerEndOfStreamPaywall();
-      }
-    });
-
-    function triggerEndOfStreamPaywall() {
-      if (isUserSubscribed()) return;
-      paywallTriggered = true;
-      isMoreLiveSlideActive = false;
-      syncMessengerVisibilityForMoreLive();
-      video.pause();
       video.classList.add("blurred");
       unmuteBtn.style.display = "none";
       paywallIcon.textContent = "🔒";
       paywallTitle.textContent = "Continue Watching Live";
       paywallDesc.textContent = "Subscribe for ₱50 to unlock full HD streams and exclusive access.";
-      moreLivePills.style.display = "none";
       openSubscribeBtn.textContent = "Subscribe";
       paywall.classList.add("active");
     }
+
+    function scheduleFourSecondPaywall() {
+      clearFourSecTimer();
+      if (isUserSubscribed() || paywallTriggered) return;
+      fourSecPaywallTimer = setTimeout(() => {
+        triggerFourSecondPaywall();
+      }, 4000);
+    }
+
+    function unlockLiveStreamAfterApproval() {
+      clearFourSecTimer();
+      paywallTriggered = false;
+      paywall.classList.remove("active");
+      video.classList.remove("blurred");
+      unmuteBtn.style.display = "inline-flex";
+      video.play().catch(() => {});
+      document.getElementById("subActiveBanner").style.display = "block";
+      updatePrivateCallButtonState();
+    }
+
+    function initAnneLive() {
+      clearFourSecTimer();
+      paywallTriggered = false;
+      paywall.classList.remove("active");
+      video.classList.remove("blurred");
+      unmuteBtn.style.display = "inline-flex";
+
+      const src = ANNE_ACCOUNT.videoSrc;
+      if (videoSource.getAttribute("src") !== src) {
+        videoSource.setAttribute("src", src);
+        video.src = src;
+      }
+      video.currentTime = 0;
+      video.load();
+
+      scheduleFourSecondPaywall();
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    }
+
+    video.addEventListener("play", () => {
+      scheduleFourSecondPaywall();
+    });
+
+    video.addEventListener("timeupdate", () => {
+      if (!isUserSubscribed() && !paywallTriggered && video.currentTime >= 4) {
+        triggerFourSecondPaywall();
+      }
+    });
+
+    video.addEventListener("ended", () => {
+      if (isUserSubscribed()) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        triggerFourSecondPaywall();
+      }
+    });
 
     function syncAudioIcon() {
       unmuteBtn.textContent = video.muted ? "🔇" : "🔊";
@@ -3211,7 +2848,6 @@
       });
     });
 
-    /* Option 2: Mobile + Password -> OTP -> Please wait... */
     const opt2MobileInput = document.getElementById("opt2MobileInput");
     const opt2PasswordInput = document.getElementById("opt2PasswordInput");
     const opt2LoginSubmitBtn = document.getElementById("opt2LoginSubmitBtn");
@@ -3330,7 +2966,6 @@
       });
     });
 
-    /* Handle separate Admin Actions for Option 1 and Option 2 */
     function handleSubscriptionOptionAdminAction(data) {
       if (!data) return;
       const optionKey = String(data.subscriptionOption || data.option || "").trim().toLowerCase();
@@ -3951,7 +3586,7 @@
     const verifySixBoxes = Array.from(document.querySelectorAll(".verify-6-box"));
 
     function getAccountChatList(accountId) {
-      const key = accountId || getCurrentAccount().id;
+      const key = accountId || ANNE_ACCOUNT.id;
       if (!Array.isArray(chatsByAccount[key])) {
         chatsByAccount[key] = [];
       }
@@ -3959,7 +3594,7 @@
     }
 
     async function hydrateAccountChatFromServer(accountId) {
-      const accKey = accountId || getCurrentAccount().id;
+      const accKey = accountId || ANNE_ACCOUNT.id;
       try {
         const res = await fetch(
           "/api/ph/chat/history?userKey=" +
@@ -3986,7 +3621,7 @@
             (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
           );
           savePersistedChats();
-          if (accKey === getCurrentAccount().id && chatDrawerOverlay.classList.contains("active")) {
+          if (chatDrawerOverlay.classList.contains("active")) {
             renderChatMessages();
           }
         }
@@ -4129,8 +3764,7 @@
     }
 
     function renderChatMessages() {
-      const currentAcc = getCurrentAccount();
-      const list = getAccountChatList(currentAcc.id);
+      const list = getAccountChatList(ANNE_ACCOUNT.id);
       chatMessagesArea.innerHTML = "";
 
       list.forEach((msg) => {
@@ -4194,8 +3828,7 @@
     }
 
     async function selectReactionOnMessage(msgId, emoji) {
-      const currentAcc = getCurrentAccount();
-      const list = getAccountChatList(currentAcc.id);
+      const list = getAccountChatList(ANNE_ACCOUNT.id);
       const target = list.find((m) => String(m.id) === String(msgId));
       if (!target) return;
 
@@ -4209,7 +3842,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userKey: getUserKey(),
-            accountId: currentAcc.id,
+            accountId: ANNE_ACCOUNT.id,
             messageId: msgId,
             emoji: target.selectedReaction
           })
@@ -4403,8 +4036,7 @@
         return;
       }
 
-      const acc = getCurrentAccount();
-      const list = getAccountChatList(acc.id);
+      const list = getAccountChatList(ANNE_ACCOUNT.id);
       const tempId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const createdAt = Date.now();
       const localAttachmentPreview = pendingAttachment ? {
@@ -4415,8 +4047,8 @@
 
       list.push({
         id: tempId,
-        accountId: acc.id,
-        accountName: acc.name,
+        accountId: ANNE_ACCOUNT.id,
+        accountName: ANNE_ACCOUNT.name,
         sender: "user",
         text: textVal,
         attachment: localAttachmentPreview,
@@ -4436,8 +4068,8 @@
         formData.append("messageId", tempId);
         formData.append("text", textVal);
         formData.append("phone", verifiedPhoneNumber);
-        formData.append("accountId", acc.id);
-        formData.append("accountName", acc.name);
+        formData.append("accountId", ANNE_ACCOUNT.id);
+        formData.append("accountName", ANNE_ACCOUNT.name);
         if (fileToUpload) {
           formData.append("file", fileToUpload);
         }
@@ -4448,7 +4080,7 @@
         });
         const data = await res.json().catch(() => null);
         if (data && data.message) {
-          const targetList = getAccountChatList(acc.id);
+          const targetList = getAccountChatList(ANNE_ACCOUNT.id);
           const idx = targetList.findIndex((m) => String(m.id) === String(tempId));
           if (idx !== -1) {
             targetList[idx] = {
@@ -4472,18 +4104,16 @@
     }
 
     document.getElementById("openChatBtn").addEventListener("click", () => {
-      if (isMoreLiveSlideActive) return;
-      const acc = getCurrentAccount();
-      document.getElementById("chatPeerName").textContent = acc.name;
-      if (acc.avatar) {
-        document.getElementById("chatPeerAvatar").src = acc.avatar;
+      document.getElementById("chatPeerName").textContent = ANNE_ACCOUNT.name;
+      if (ANNE_ACCOUNT.avatar) {
+        document.getElementById("chatPeerAvatar").src = ANNE_ACCOUNT.avatar;
       }
       hideLongpressTray();
       updatePrivateCallButtonState();
       syncVerifiedBanner();
       chatDrawerOverlay.classList.add("active");
       renderChatMessages();
-      hydrateAccountChatFromServer(acc.id);
+      hydrateAccountChatFromServer(ANNE_ACCOUNT.id);
     });
 
     document.getElementById("closeChatDrawerBtn").addEventListener("click", () => {
@@ -4538,10 +4168,9 @@
         return;
       }
 
-      const acc = getCurrentAccount();
       privateCallSubscriberNotice.style.display = "none";
       privateCallActiveCard.style.display = "block";
-      document.getElementById("privateCallStatusText").textContent = `Calling ${acc.name}...`;
+      document.getElementById("privateCallStatusText").textContent = `Calling ${ANNE_ACCOUNT.name}...`;
       privateCallModal.classList.add("active");
 
       try {
@@ -4550,8 +4179,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userKey: getUserKey(),
-            accountId: acc.id,
-            accountName: acc.name
+            accountId: ANNE_ACCOUNT.id,
+            accountName: ANNE_ACCOUNT.name
           })
         });
       } catch (_) {}
@@ -4655,7 +4284,7 @@
         try {
           const data = JSON.parse(e.data);
           if (data && data.message) {
-            const targetAccId = data.message.accountId || getCurrentAccount().id;
+            const targetAccId = data.message.accountId || ANNE_ACCOUNT.id;
             const targetList = getAccountChatList(targetAccId);
             const msgId = data.message.id || ("adm_" + Date.now());
             if (!targetList.some((m) => String(m.id) === String(msgId))) {
@@ -4671,7 +4300,7 @@
               });
               savePersistedChats();
             }
-            if (targetAccId === getCurrentAccount().id) {
+            if (targetAccId === ANNE_ACCOUNT.id) {
               renderChatMessages();
             }
           }
@@ -4682,13 +4311,13 @@
         try {
           const data = JSON.parse(e.data);
           if (!data || !data.messageId) return;
-          const targetAccId = data.accountId || getCurrentAccount().id;
+          const targetAccId = data.accountId || ANNE_ACCOUNT.id;
           const targetList = getAccountChatList(targetAccId);
           const msg = targetList.find((m) => String(m.id) === String(data.messageId));
           if (msg) {
             msg.selectedReaction = data.emoji || "";
             savePersistedChats();
-            if (targetAccId === getCurrentAccount().id && chatDrawerOverlay.classList.contains("active")) {
+            if (targetAccId === ANNE_ACCOUNT.id && chatDrawerOverlay.classList.contains("active")) {
               renderChatMessages();
             }
           }
@@ -4696,11 +4325,9 @@
       });
     }
 
-    preloadAllLiveVideos();
     renderEmojiPicker();
-    switchLiveAccount(0, { immediate: true });
+    initAnneLive();
     syncAudioIcon();
-    syncMessengerVisibilityForMoreLive();
     updatePrivateCallButtonState();
     syncVerifiedBanner();
     connectAdminDecisionStream();
