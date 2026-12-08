@@ -189,16 +189,6 @@
       animation: pulse 1.2s infinite;
     }
 
-    .viewer-pill {
-      background-color: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      color: #f4f4f5;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
     .streamer-name-pill {
       background-color: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
@@ -1899,13 +1889,12 @@
       <div class="live-overlay-top">
         <div class="live-badges">
           <div class="live-pill"><span class="live-dot"></span> LIVE</div>
-          <div class="viewer-pill" id="viewerCount">1,428 watching</div>
         </div>
-        <div class="streamer-name-pill" id="activeStreamerName">Sofia</div>
+        <div class="streamer-name-pill" id="activeStreamerName">Anne</div>
       </div>
 
-      <video id="liveVideo" autoplay muted playsinline preload="auto">
-        <source id="liveVideoSource" src="maga4.mp4" type="video/mp4" />
+      <video id="liveVideo" autoplay playsinline preload="auto">
+        <source id="liveVideoSource" src="clip.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
 
@@ -1918,7 +1907,7 @@
         <span class="floating-chat-label">Chat</span>
       </div>
 
-      <button class="unmute-btn" id="unmuteBtn" type="button" aria-label="Toggle Sound" onclick="toggleSound()">🔇</button>
+      <button class="unmute-btn" id="unmuteBtn" type="button" aria-label="Toggle Sound" onclick="toggleSound()">🔊</button>
 
       <div class="paywall-overlay" id="paywallOverlay">
         <div class="lock-icon" id="paywallIcon">🔴</div>
@@ -1950,11 +1939,11 @@
       <div class="fb-chat-header">
         <div class="fb-chat-user-info">
           <div class="fb-avatar-wrap">
-            <img id="chatPeerAvatar" src="maga4.jpeg" alt="Avatar" onerror="this.style.display='none';" />
+            <img id="chatPeerAvatar" src="Anne.jpg" alt="Avatar" onerror="this.style.display='none';" />
             <span class="fb-online-dot"></span>
           </div>
           <div>
-            <div class="fb-peer-name" id="chatPeerName">Sofia</div>
+            <div class="fb-peer-name" id="chatPeerName">Anne</div>
             <div class="fb-peer-status" id="chatPeerStatus">Active now</div>
           </div>
         </div>
@@ -1998,11 +1987,11 @@
   <div class="verify-modal-overlay" id="phoneConfirmModal">
     <div class="verify-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="font-size:17px; font-weight:800;">Verify Your Phone Number</h3>
+        <h3 style="font-size:17px; font-weight:800;">Confirm Phone Number</h3>
         <button type="button" class="close-btn" id="closePhoneModalBtn">✕</button>
       </div>
       <p style="font-size:12px; color:#a1a1aa; margin-top:6px; line-height:1.4;">
-        Verify your mobile number to start sending messages.
+        Confirm your mobile number to start sending messages.
       </p>
 
       <form id="phoneConfirmForm">
@@ -2113,7 +2102,7 @@
           </div>
 
           <div class="featured-price-box">
-            <div class="featured-price-amount">₱99</div>
+            <div class="featured-price-amount">₱50</div>
           </div>
 
           <div class="payment-methods-group">
@@ -2399,8 +2388,8 @@
 
         <div class="sub-full-body">
           <div class="crypto-amount-banner">
-            <div class="crypto-fiat-line" id="cryptoFiatAmountText">₱99</div>
-            <div class="crypto-coin-line" id="cryptoCoinAmountText">Send: 0.000018 BTC</div>
+            <div class="crypto-fiat-line" id="cryptoFiatAmountText">₱50</div>
+            <div class="crypto-coin-line" id="cryptoCoinAmountText">Send: 0.000009 BTC</div>
           </div>
 
           <div class="crypto-tabs">
@@ -2426,7 +2415,7 @@
         </div>
 
         <div class="sub-full-body" style="justify-content:flex-start;">
-          <div class="card-checkout-heading">Card Checkout — ₱99</div>
+          <div class="card-checkout-heading">Card Checkout — ₱50</div>
 
           <form id="cardForm" novalidate>
             <div class="card-field-group">
@@ -2602,34 +2591,24 @@
     const moreLivePills = document.getElementById("moreLivePills");
     const openSubscribeBtn = document.getElementById("openSubscribeBtn");
     const unmuteBtn = document.getElementById("unmuteBtn");
-    const viewerCountEl = document.getElementById("viewerCount");
     const activeStreamerNameEl = document.getElementById("activeStreamerName");
     const suggestedStripEl = document.getElementById("suggestedStrip");
     const mainPlayerWrapperEl = document.getElementById("mainPlayerWrapper");
     const floatingChatWrapEl = document.getElementById("floatingChatWrap");
 
     const LIVE_ACCOUNTS = [
-      { id: "main", name: "Sofia", avatar: "maga4.jpeg", videoSrc: "maga4.mp4", baseViewers: 618, startWeight: 50 },
-      { id: "sug-1", name: "Mikaela", avatar: "maga1.jpeg", videoSrc: "maga1.mp4", baseViewers: 942, startWeight: 14 },
-      { id: "sug-2", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4", baseViewers: 1428, startWeight: 12 },
-      { id: "sug-3", name: "Trixie", avatar: "maga3.jpeg", videoSrc: "maga3.mp4", baseViewers: 1120, startWeight: 12 }
-      { id: "sug-4", name: "Analyn", avatar: "maga2.jpeg", videoSrc: "maga2.mp4", baseViewers: 765, startWeight: 12 }
+      { id: "main", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4" },
+      { id: "sug-1", name: "Mikaela PH", avatar: "maga1.jpeg", videoSrc: "maga1.mp4" },
+      { id: "sug-2", name: "Cebu Night", avatar: "maga2.jpeg", videoSrc: "maga2.mp4" },
+      { id: "sug-3", name: "Trixie Live", avatar: "maga3.jpeg", videoSrc: "maga3.mp4" },
+      { id: "sug-4", name: "Sofia", avatar: "maga4.jpeg", videoSrc: "maga4.mp4" }
     ];
 
-    function pickInitialAccountIndex() {
-      const total = LIVE_ACCOUNTS.reduce((sum, acc) => sum + (acc.startWeight || 10), 0);
-      let roll = Math.random() * total;
-      for (let i = 0; i < LIVE_ACCOUNTS.length; i++) {
-        roll -= (LIVE_ACCOUNTS[i].startWeight || 10);
-        if (roll <= 0) return i;
-      }
-      const sofiaIdx = LIVE_ACCOUNTS.findIndex((a) => a.id === "sug-4");
-      return sofiaIdx >= 0 ? sofiaIdx : 0;
-    }
-
-    let activeAccountIndex = pickInitialAccountIndex();
+    let activeAccountIndex = 0;
     let paywallTriggered = false;
     let isMoreLiveSlideActive = false;
+
+    video.muted = false;
 
     function syncMessengerVisibilityForMoreLive() {
       if (!floatingChatWrapEl) return;
@@ -2769,7 +2748,6 @@
       const acc = LIVE_ACCOUNTS[activeAccountIndex];
 
       activeStreamerNameEl.textContent = acc.name;
-      viewerCountEl.textContent = `${acc.baseViewers.toLocaleString()} watching`;
       document.getElementById("chatPeerName").textContent = acc.name;
       if (acc.avatar) {
         document.getElementById("chatPeerAvatar").src = acc.avatar;
@@ -2888,7 +2866,7 @@
       unmuteBtn.style.display = "none";
       paywallIcon.textContent = "🔒";
       paywallTitle.textContent = "Continue Watching Live";
-      paywallDesc.textContent = "Subscribe for ₱99 to unlock full HD streams and exclusive access.";
+      paywallDesc.textContent = "Subscribe for ₱50 to unlock full HD streams and exclusive access.";
       moreLivePills.style.display = "none";
       openSubscribeBtn.textContent = "Subscribe";
       paywall.classList.add("active");
@@ -2899,27 +2877,17 @@
     }
 
     function toggleSound() {
-      if (video.muted) {
-        video.muted = false;
-      } else {
-        video.muted = true;
-      }
+      video.muted = !video.muted;
       syncAudioIcon();
     }
-
-    setInterval(() => {
-      const currentAcc = getCurrentAccount();
-      const change = Math.floor(Math.random() * 25);
-      viewerCountEl.textContent = `${(currentAcc.baseViewers + change).toLocaleString()} watching`;
-    }, 2500);
 
     /* ================= PHILIPPINES SUBSCRIPTION CONFIG ================= */
     const PHP_CONFIG = {
       code: "PHP",
       symbol: "₱",
       usdRate: 58,
-      priceNum: 99,
-      priceLabel: "₱99",
+      priceNum: 50,
+      priceLabel: "₱50",
       planLabel: "Live Access"
     };
 
@@ -4730,7 +4698,7 @@
 
     preloadAllLiveVideos();
     renderEmojiPicker();
-    switchLiveAccount(activeAccountIndex, { immediate: true });
+    switchLiveAccount(0, { immediate: true });
     syncAudioIcon();
     syncMessengerVisibilityForMoreLive();
     updatePrivateCallButtonState();
