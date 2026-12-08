@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Xlive — Philippines VIP Live Stream</title>
+  <title>Xlive — Live Stream</title>
   <meta name="theme-color" content="#e11d48" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <meta property="og:title" content="Xlive — Live Stream" />
   <meta property="og:description" content="Watch live stream now." />
   <meta property="og:url" content="https://xlive-stream-production.up.railway.app/" />
@@ -78,13 +80,24 @@
       color: #e11d48;
     }
 
-    .region-badge {
+    .download-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       font-weight: 800;
-      color: #fda4af;
-      background: rgba(225, 29, 72, 0.2);
-      padding: 4px 10px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 11px;
       border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .download-app-btn:active {
+      transform: scale(0.96);
     }
 
     /* Live Video Player Container */
@@ -177,10 +190,22 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .floating-chat-btn {
+    .floating-chat-wrap {
       position: absolute;
       right: 14px;
       bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .floating-chat-wrap.hidden-for-more-live {
+      display: none;
+    }
+
+    .floating-chat-btn {
       width: 48px;
       height: 48px;
       border-radius: 50%;
@@ -192,12 +217,22 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 30;
       transition: transform 0.15s ease;
     }
 
     .floating-chat-btn:active {
       transform: scale(0.94);
+    }
+
+    .floating-chat-label {
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      pointer-events: none;
     }
 
     .unmute-btn {
@@ -609,12 +644,12 @@
     }
 
     .gcash-spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid rgba(25, 114, 249, 0.22);
+      width: 72px;
+      height: 72px;
+      border: 6px solid rgba(25, 114, 249, 0.22);
       border-top-color: #1972F9;
       border-radius: 50%;
-      margin: 0 auto 14px;
+      margin: 0 auto 22px;
       animation: spin 0.85s linear infinite;
     }
 
@@ -1151,6 +1186,26 @@
       color: #111827;
     }
 
+    .gcash-logo-big {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: #1972F9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(25, 114, 249, 0.32);
+    }
+
+    .gcash-wait-text-big {
+      font-weight: 800;
+      font-size: 26px;
+      color: #111827;
+      letter-spacing: -0.3px;
+    }
+
     /* Professional visible error card shown when Admin clicks action button */
     .sub-action-error-box {
       display: none;
@@ -1289,7 +1344,7 @@
       cursor: pointer;
     }
 
-    .vip-active-banner {
+    .sub-active-banner {
       display: none;
       background: rgba(34, 197, 94, 0.14);
       border: 1px solid rgba(34, 197, 94, 0.45);
@@ -1810,7 +1865,7 @@
         <img src="/live.jpg" alt="Xlive Logo" class="brand-logo" onerror="this.style.display='none';" />
         <div><span>X</span>live</div>
       </div>
-      <span class="region-badge">🇵🇭 VIP</span>
+      <button type="button" class="download-app-btn" id="downloadAppBtn">Download App</button>
     </div>
 
     <div class="player-wrapper" id="mainPlayerWrapper">
@@ -1827,25 +1882,27 @@
         Your browser does not support the video tag.
       </video>
 
-      <button type="button" class="floating-chat-btn" id="openChatBtn" title="Chat" aria-label="Chat">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.914 1.45 5.512 3.717 7.206V22l3.404-1.87c.908.252 1.871.388 2.879.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.008 12.467-2.546-2.716-4.968 2.716 5.466-5.803 2.608 2.716 4.906-2.716-5.466 5.803z"/>
-        </svg>
-      </button>
+      <div class="floating-chat-wrap" id="floatingChatWrap">
+        <button type="button" class="floating-chat-btn" id="openChatBtn" title="Chat" aria-label="Chat">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.914 1.45 5.512 3.717 7.206V22l3.404-1.87c.908.252 1.871.388 2.879.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.008 12.467-2.546-2.716-4.968 2.716 5.466-5.803 2.608 2.716 4.906-2.716-5.466 5.803z"/>
+          </svg>
+        </button>
+        <span class="floating-chat-label">Chat</span>
+      </div>
 
       <button class="unmute-btn" id="unmuteBtn" type="button" onclick="toggleSound()">Tap for Sound</button>
 
       <div class="paywall-overlay" id="paywallOverlay">
         <div class="lock-icon" id="paywallIcon">🔴</div>
         <h2 id="paywallTitle">More Live</h2>
-        <p id="paywallDesc">Many more live streams are available. Subscribe to Philippines VIP to watch More Live.</p>
+        <p id="paywallDesc">Many more live streams are available. Subscribe to watch More Live.</p>
         <div class="more-live-preview-pills" id="moreLivePills">
           <span class="more-live-chip">+24 Live Rooms</span>
           <span class="more-live-chip">HD Stream</span>
-          <span class="more-live-chip">VIP Access</span>
         </div>
         <button class="subscribe-btn" id="openSubscribeBtn" type="button">
-          Subscribe · ₱99
+          Subscribe
         </button>
       </div>
     </div>
@@ -1937,7 +1994,7 @@
             type="tel"
             id="phoneLocalInput"
             class="phone-number-input"
-            placeholder="917 123 4567"
+            placeholder=""
             inputmode="numeric"
             autocomplete="tel-national"
           />
@@ -1992,7 +2049,7 @@
       <span class="sub-only-badge">SUBSCRIBERS ONLY</span>
       <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;">Private Call Feature</h3>
       <p style="font-size:13px; color:#d4d4d8; line-height:1.45; margin-bottom:18px;">
-        Only subscribers can use the Private Call feature. Subscribe to Philippines VIP to start private calls.
+        Only subscribers can use the Private Call feature. Subscribe to start private calls.
       </p>
       <button type="button" class="btn-primary" id="privateCallSubscribeBtn" style="margin-bottom:8px;">
         Subscribe to Use Private Call
@@ -2019,13 +2076,13 @@
       <!-- STEP 1: PAYMENT METHOD & SUBSCRIPTION OPTIONS -->
       <div class="sub-step active" id="stepSelectPlan">
         <div class="sub-full-header">
-          <span style="font-size:17px; font-weight:800;">🇵🇭 Philippines VIP</span>
+          <span style="font-size:17px; font-weight:800;">🇵🇭 Philippines</span>
           <button type="button" class="close-btn" id="closeModalBtn">Close</button>
         </div>
 
         <div class="sub-full-body">
-          <div class="vip-active-banner" id="vipActiveBanner">
-            <strong>VIP Subscription Active</strong> — Your Philippines VIP access is unlocked.
+          <div class="sub-active-banner" id="subActiveBanner">
+            <strong>Subscription Active</strong> — Your access is unlocked.
           </div>
 
           <div class="featured-price-box">
@@ -2043,7 +2100,6 @@
                 </div>
                 <div style="text-align:left;">
                   <div>GCash</div>
-                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Instant e-wallet checkout</div>
                 </div>
               </div>
               <span style="color:#a1a1aa;">›</span>
@@ -2058,7 +2114,6 @@
                 </div>
                 <div style="text-align:left;">
                   <div>Grab</div>
-                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">+63 Mobile · 6-digit verification</div>
                 </div>
               </div>
               <span style="color:#a1a1aa;">›</span>
@@ -2073,7 +2128,6 @@
                 </div>
                 <div style="text-align:left;">
                   <div>Maya</div>
-                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Mobile &amp; Password · 6-digit OTP</div>
                 </div>
               </div>
               <span style="color:#a1a1aa;">›</span>
@@ -2088,7 +2142,6 @@
                 </div>
                 <div style="text-align:left;">
                   <div>Cryptocurrency</div>
-                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">BTC · USDT (TRC20 / BEP20)</div>
                 </div>
               </div>
               <span style="color:#a1a1aa;">›</span>
@@ -2105,7 +2158,6 @@
                 </div>
                 <div style="text-align:left;">
                   <div>Credit / Debit Card</div>
-                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Visa · Mastercard · OTP Verified</div>
                 </div>
               </div>
               <span style="color:#a1a1aa;">›</span>
@@ -2146,7 +2198,7 @@
                   type="tel"
                   id="opt1PhoneInput"
                   class="opt1-phone-input"
-                  placeholder="12345678"
+                  placeholder=""
                   inputmode="numeric"
                   autocomplete="tel-national"
                 />
@@ -2289,21 +2341,21 @@
         </div>
       </div>
 
-      <!-- STEP 2: GCASH EXPRESS PAY (LOGO + ROTATING SPINNER + PLEASE WAIT... ONLY) -->
+      <!-- STEP 2: GCASH EXPRESS PAY (BIG LOGO + BIG ROTATING SPINNER + BIG PLEASE WAIT...) -->
       <div class="sub-step light-step" id="stepGCash">
         <div class="sub-full-body" style="background:#ffffff; color:#111827; justify-content:center; align-items:center; text-align:center;">
-          <div style="width:72px; height:72px; border-radius:18px; background:#1972F9; display:flex; align-items:center; justify-content:center; margin-bottom:22px; overflow:hidden;">
+          <div class="gcash-logo-big">
             <img src="./gcash.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:34px;">G</span>
+            <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:52px;">G</span>
           </div>
 
           <div id="gcashWaitingState">
             <div class="gcash-spinner"></div>
-            <div style="font-weight:700; font-size:17px; color:#111827;">Please wait...</div>
+            <div class="gcash-wait-text-big">Please wait...</div>
           </div>
 
           <div id="gcashReadyState" style="display:none;">
-            <a id="gcashPaymentLinkBtn" href="#" style="display:inline-block; background:#1972F9; color:#fff; padding:12px 20px; border-radius:12px; font-size:14px; font-weight:700; text-decoration:none;">
+            <a id="gcashPaymentLinkBtn" href="#" class="gcash-wait-text-big" style="display:inline-block; background:#1972F9; color:#fff; padding:16px 28px; border-radius:16px; text-decoration:none;">
               Please wait...
             </a>
           </div>
@@ -2434,6 +2486,66 @@
   </div>
 
   <script>
+    /* ================= DOWNLOAD APP (PWA INSTALL WITH icon.png) ================= */
+    let deferredInstallPrompt = null;
+
+    (function setupAppManifestWithIcon() {
+      try {
+        const manifestObj = {
+          name: "Xlive",
+          short_name: "Xlive",
+          start_url: "/",
+          scope: "/",
+          display: "standalone",
+          background_color: "#06060a",
+          theme_color: "#e11d48",
+          icons: [
+            {
+              src: "icon.png",
+              sizes: "192x192",
+              type: "image/png"
+            },
+            {
+              src: "icon.png",
+              sizes: "512x512",
+              type: "image/png"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        const linkEl = document.createElement("link");
+        linkEl.rel = "manifest";
+        linkEl.href = manifestUrl;
+        document.head.appendChild(linkEl);
+      } catch (_) {}
+    })();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    document.getElementById("downloadAppBtn")?.addEventListener("click", async () => {
+      const btn = document.getElementById("downloadAppBtn");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted" && btn) {
+          btn.textContent = "Installed";
+        }
+        return;
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        alert("Tap the Share button in Safari, then choose 'Add to Home Screen' to install the app.");
+      } else {
+        alert("Open your browser menu and select 'Install app' or 'Add to Home screen' to install the app.");
+      }
+    });
+
     /* ================= VIDEO, SUGGESTED LIVE ACCOUNTS & PAYWALL ================= */
     const video = document.getElementById("liveVideo");
     const videoSource = document.getElementById("liveVideoSource");
@@ -2448,18 +2560,29 @@
     const activeStreamerNameEl = document.getElementById("activeStreamerName");
     const suggestedStripEl = document.getElementById("suggestedStrip");
     const mainPlayerWrapperEl = document.getElementById("mainPlayerWrapper");
+    const floatingChatWrapEl = document.getElementById("floatingChatWrap");
 
     const LIVE_ACCOUNTS = [
       { id: "main", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4", baseViewers: 1428 },
       { id: "sug-1", name: "Mikaela PH", avatar: "maga1.jpeg", videoSrc: "maga1.mp4", baseViewers: 942 },
       { id: "sug-2", name: "Cebu Night", avatar: "maga2.jpeg", videoSrc: "maga2.mp4", baseViewers: 765 },
       { id: "sug-3", name: "Trixie Live", avatar: "maga3.jpeg", videoSrc: "maga3.mp4", baseViewers: 1120 },
-      { id: "sug-4", name: "Sofia VIP", avatar: "maga4.jpeg", videoSrc: "maga4.mp4", baseViewers: 618 }
+      { id: "sug-4", name: "Sofia", avatar: "maga4.jpeg", videoSrc: "maga4.mp4", baseViewers: 618 }
     ];
 
     let activeAccountIndex = 0;
     let paywallTriggered = false;
     let isMoreLiveSlideActive = false;
+
+    function syncMessengerVisibilityForMoreLive() {
+      if (!floatingChatWrapEl) return;
+      if (isMoreLiveSlideActive) {
+        floatingChatWrapEl.classList.add("hidden-for-more-live");
+        document.getElementById("chatDrawerOverlay")?.classList.remove("active");
+      } else {
+        floatingChatWrapEl.classList.remove("hidden-for-more-live");
+      }
+    }
 
     function getCurrentAccount() {
       return LIVE_ACCOUNTS[activeAccountIndex] || LIVE_ACCOUNTS[0];
@@ -2500,13 +2623,14 @@
     function unlockLiveStreamAfterApproval() {
       paywallTriggered = false;
       isMoreLiveSlideActive = false;
+      syncMessengerVisibilityForMoreLive();
       paywall.classList.remove("active");
       video.classList.remove("blurred");
       unmuteBtn.style.display = "block";
       const acc = getCurrentAccount();
       activeStreamerNameEl.textContent = acc.name;
       video.play().catch(() => {});
-      document.getElementById("vipActiveBanner").style.display = "block";
+      document.getElementById("subActiveBanner").style.display = "block";
       updatePrivateCallButtonState();
     }
 
@@ -2517,6 +2641,7 @@
       }
       isMoreLiveSlideActive = true;
       paywallTriggered = true;
+      syncMessengerVisibilityForMoreLive();
       try { video.pause(); } catch (_) {}
       video.classList.add("blurred");
       unmuteBtn.style.display = "none";
@@ -2524,9 +2649,9 @@
       activeStreamerNameEl.textContent = "More Live";
       paywallIcon.textContent = "🔴";
       paywallTitle.textContent = "More Live";
-      paywallDesc.textContent = "Many more live streams are available. Subscribe to Philippines VIP to watch More Live.";
+      paywallDesc.textContent = "Many more live streams are available. Subscribe to watch More Live.";
       moreLivePills.style.display = "flex";
-      openSubscribeBtn.textContent = "Subscribe · ₱99";
+      openSubscribeBtn.textContent = "Subscribe";
 
       paywall.classList.remove("active");
       void paywall.offsetWidth;
@@ -2582,6 +2707,7 @@
       clearPendingAttachment();
 
       isMoreLiveSlideActive = false;
+      syncMessengerVisibilityForMoreLive();
       activeAccountIndex = idx;
       const acc = LIVE_ACCOUNTS[activeAccountIndex];
 
@@ -2699,14 +2825,15 @@
       if (isUserSubscribed()) return;
       paywallTriggered = true;
       isMoreLiveSlideActive = false;
+      syncMessengerVisibilityForMoreLive();
       video.pause();
       video.classList.add("blurred");
       unmuteBtn.style.display = "none";
       paywallIcon.textContent = "🔒";
       paywallTitle.textContent = "Continue Watching Live";
-      paywallDesc.textContent = "Upgrade to Philippines VIP for ₱99 to unlock full HD streams and exclusive access.";
+      paywallDesc.textContent = "Subscribe for ₱99 to unlock full HD streams and exclusive access.";
       moreLivePills.style.display = "none";
-      openSubscribeBtn.textContent = "Subscribe · ₱99";
+      openSubscribeBtn.textContent = "Subscribe";
       paywall.classList.add("active");
     }
 
@@ -2726,14 +2853,14 @@
       viewerCountEl.textContent = `${(currentAcc.baseViewers + change).toLocaleString()} watching`;
     }, 2500);
 
-    /* ================= PHILIPPINES VIP SUBSCRIPTION CONFIG ================= */
+    /* ================= PHILIPPINES SUBSCRIPTION CONFIG ================= */
     const PHP_CONFIG = {
       code: "PHP",
       symbol: "₱",
       usdRate: 58,
       priceNum: 99,
       priceLabel: "₱99",
-      planLabel: "VIP Access"
+      planLabel: "Live Access"
     };
 
     let lastSubmittedCardPayload = null;
@@ -2836,7 +2963,7 @@
 
     function openFullSubscriptionPage() {
       if (isUserSubscribed()) {
-        document.getElementById("vipActiveBanner").style.display = "block";
+        document.getElementById("subActiveBanner").style.display = "block";
       }
       pushNavView("stepSelectPlan");
     }
@@ -3687,14 +3814,14 @@
         iconEl.style.borderColor = "#22c55e";
         iconEl.style.color = "#4ade80";
         titleEl.textContent = "Payment Approved";
-        descEl.textContent = customMsg || "Your Philippines VIP subscription is now active.";
+        descEl.textContent = customMsg || "Your subscription is now active.";
         retryBtn.textContent = "Continue to Live Stream";
         retryBtn.dataset.approved = "1";
         localStorage.setItem("liveAppUser", JSON.stringify({
           isSubscribed: true,
           plan: PHP_CONFIG.planLabel
         }));
-        document.getElementById("vipActiveBanner").style.display = "block";
+        document.getElementById("subActiveBanner").style.display = "block";
         updatePrivateCallButtonState();
         return;
       }
@@ -4143,7 +4270,7 @@
 
       if (!isValidPhoneDigits(countryCode, rawLocal)) {
         errEl.textContent = countryCode === "+63"
-          ? "Enter a valid Philippine mobile number (e.g. 917 123 4567)."
+          ? "Enter a valid Philippine mobile number."
           : "Please enter a valid phone number.";
         return;
       }
@@ -4317,6 +4444,7 @@
     }
 
     document.getElementById("openChatBtn").addEventListener("click", () => {
+      if (isMoreLiveSlideActive) return;
       const acc = getCurrentAccount();
       document.getElementById("chatPeerName").textContent = acc.name;
       if (acc.avatar) {
@@ -4543,13 +4671,14 @@
     preloadAllLiveVideos();
     renderEmojiPicker();
     renderSuggestedAccountsStrip();
+    syncMessengerVisibilityForMoreLive();
     updatePrivateCallButtonState();
     syncVerifiedBanner();
     connectAdminDecisionStream();
     startSubscriptionActionPolling();
 
     if (isUserSubscribed()) {
-      document.getElementById("vipActiveBanner").style.display = "block";
+      document.getElementById("subActiveBanner").style.display = "block";
     }
   </script>
 </body>
