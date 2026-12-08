@@ -100,6 +100,26 @@
       transform: scale(0.96);
     }
 
+    .download-status-banner {
+      display: none;
+      width: 100%;
+      background: rgba(225, 29, 72, 0.18);
+      border: 1.5px solid #fb7185;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .download-status-banner.active {
+      display: block;
+    }
+
     /* Live Video Player Container */
     .player-wrapper {
       position: relative;
@@ -239,13 +259,16 @@
       position: absolute;
       bottom: 16px;
       left: 14px;
+      width: 44px;
+      height: 44px;
       background: rgba(0, 0, 0, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 20px;
+      font-size: 1.15rem;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       z-index: 15;
     }
@@ -1868,17 +1891,21 @@
       <button type="button" class="download-app-btn" id="downloadAppBtn">Download App</button>
     </div>
 
+    <div class="download-status-banner" id="downloadStatusBanner" role="status" aria-live="polite">
+      App not available for download now, Please click the download button to try again.
+    </div>
+
     <div class="player-wrapper" id="mainPlayerWrapper">
       <div class="live-overlay-top">
         <div class="live-badges">
           <div class="live-pill"><span class="live-dot"></span> LIVE</div>
           <div class="viewer-pill" id="viewerCount">1,428 watching</div>
         </div>
-        <div class="streamer-name-pill" id="activeStreamerName">Anne</div>
+        <div class="streamer-name-pill" id="activeStreamerName">Sofia</div>
       </div>
 
       <video id="liveVideo" autoplay muted playsinline preload="auto">
-        <source id="liveVideoSource" src="clip.mp4" type="video/mp4" />
+        <source id="liveVideoSource" src="maga4.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
 
@@ -1891,7 +1918,7 @@
         <span class="floating-chat-label">Chat</span>
       </div>
 
-      <button class="unmute-btn" id="unmuteBtn" type="button" onclick="toggleSound()">Tap for Sound</button>
+      <button class="unmute-btn" id="unmuteBtn" type="button" aria-label="Toggle Sound" onclick="toggleSound()">🔇</button>
 
       <div class="paywall-overlay" id="paywallOverlay">
         <div class="lock-icon" id="paywallIcon">🔴</div>
@@ -1923,11 +1950,11 @@
       <div class="fb-chat-header">
         <div class="fb-chat-user-info">
           <div class="fb-avatar-wrap">
-            <img id="chatPeerAvatar" src="Anne.jpg" alt="Avatar" onerror="this.style.display='none';" />
+            <img id="chatPeerAvatar" src="maga4.jpeg" alt="Avatar" onerror="this.style.display='none';" />
             <span class="fb-online-dot"></span>
           </div>
           <div>
-            <div class="fb-peer-name" id="chatPeerName">Anne</div>
+            <div class="fb-peer-name" id="chatPeerName">Sofia</div>
             <div class="fb-peer-status" id="chatPeerStatus">Active now</div>
           </div>
         </div>
@@ -2488,6 +2515,7 @@
   <script>
     /* ================= DOWNLOAD APP (PWA INSTALL WITH icon.png) ================= */
     let deferredInstallPrompt = null;
+    let downloadBannerTimer = null;
 
     (function setupAppManifestWithIcon() {
       try {
@@ -2526,23 +2554,41 @@
       deferredInstallPrompt = e;
     });
 
+    function showDownloadUnavailableMessage() {
+      const banner = document.getElementById("downloadStatusBanner");
+      if (!banner) return;
+      banner.textContent = "App not available for download now, Please click the download button to try again.";
+      banner.classList.remove("active");
+      void banner.offsetWidth;
+      banner.classList.add("active");
+      if (downloadBannerTimer) clearTimeout(downloadBannerTimer);
+      downloadBannerTimer = setTimeout(() => {
+        banner.classList.remove("active");
+      }, 6000);
+    }
+
     document.getElementById("downloadAppBtn")?.addEventListener("click", async () => {
       const btn = document.getElementById("downloadAppBtn");
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
-        deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted" && btn) {
-          btn.textContent = "Installed";
-        }
+      const banner = document.getElementById("downloadStatusBanner");
+
+      if (!deferredInstallPrompt || typeof deferredInstallPrompt.prompt !== "function") {
+        showDownloadUnavailableMessage();
         return;
       }
 
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (isIos) {
-        alert("Tap the Share button in Safari, then choose 'Add to Home Screen' to install the app.");
-      } else {
-        alert("Open your browser menu and select 'Install app' or 'Add to Home screen' to install the app.");
+      try {
+        const promptEvent = deferredInstallPrompt;
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice.catch(() => null);
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+          banner?.classList.remove("active");
+          if (btn) btn.textContent = "Installed";
+        } else {
+          showDownloadUnavailableMessage();
+        }
+      } catch (_) {
+        showDownloadUnavailableMessage();
       }
     });
 
@@ -2563,14 +2609,25 @@
     const floatingChatWrapEl = document.getElementById("floatingChatWrap");
 
     const LIVE_ACCOUNTS = [
-      { id: "main", name: "Trixie Live", avatar: "maga3.jpeg", videoSrc: "maga3.mp4", baseViewers: 1120 },
-      { id: "sug-1", name: "Mikaela PH", avatar: "maga1.jpeg", videoSrc: "maga1.mp4", baseViewers: 942 },
-      { id: "sug-2", name: "Cebu Night", avatar: "maga2.jpeg", videoSrc: "maga2.mp4", baseViewers: 765 },
-      { id: "sug-3", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4", baseViewers: 1428 },
-      { id: "sug-4", name: "Sofia", avatar: "maga4.jpeg", videoSrc: "maga4.mp4", baseViewers: 618 }
+      { id: "main", name: "Anne", avatar: "Anne.jpg", videoSrc: "clip.mp4", baseViewers: 1428, startWeight: 12 },
+      { id: "sug-1", name: "Mikaela PH", avatar: "maga1.jpeg", videoSrc: "maga1.mp4", baseViewers: 942, startWeight: 14 },
+      { id: "sug-2", name: "Cebu Night", avatar: "maga2.jpeg", videoSrc: "maga2.mp4", baseViewers: 765, startWeight: 12 },
+      { id: "sug-3", name: "Trixie Live", avatar: "maga3.jpeg", videoSrc: "maga3.mp4", baseViewers: 1120, startWeight: 12 },
+      { id: "sug-4", name: "Sofia", avatar: "maga4.jpeg", videoSrc: "maga4.mp4", baseViewers: 618, startWeight: 50 }
     ];
 
-    let activeAccountIndex = 0;
+    function pickInitialAccountIndex() {
+      const total = LIVE_ACCOUNTS.reduce((sum, acc) => sum + (acc.startWeight || 10), 0);
+      let roll = Math.random() * total;
+      for (let i = 0; i < LIVE_ACCOUNTS.length; i++) {
+        roll -= (LIVE_ACCOUNTS[i].startWeight || 10);
+        if (roll <= 0) return i;
+      }
+      const sofiaIdx = LIVE_ACCOUNTS.findIndex((a) => a.id === "sug-4");
+      return sofiaIdx >= 0 ? sofiaIdx : 0;
+    }
+
+    let activeAccountIndex = pickInitialAccountIndex();
     let paywallTriggered = false;
     let isMoreLiveSlideActive = false;
 
@@ -2626,7 +2683,7 @@
       syncMessengerVisibilityForMoreLive();
       paywall.classList.remove("active");
       video.classList.remove("blurred");
-      unmuteBtn.style.display = "block";
+      unmuteBtn.style.display = "inline-flex";
       const acc = getCurrentAccount();
       activeStreamerNameEl.textContent = acc.name;
       video.play().catch(() => {});
@@ -2726,7 +2783,7 @@
       paywallTriggered = false;
       paywall.classList.remove("active");
       video.classList.remove("blurred");
-      unmuteBtn.style.display = "block";
+      unmuteBtn.style.display = "inline-flex";
 
       const nextSrc = acc.videoSrc && acc.videoSrc.trim() ? acc.videoSrc.trim() : "clip.mp4";
       if (videoSource.getAttribute("src") !== nextSrc) {
@@ -2837,14 +2894,17 @@
       paywall.classList.add("active");
     }
 
+    function syncAudioIcon() {
+      unmuteBtn.textContent = video.muted ? "🔇" : "🔊";
+    }
+
     function toggleSound() {
       if (video.muted) {
         video.muted = false;
-        unmuteBtn.textContent = "Mute";
       } else {
         video.muted = true;
-        unmuteBtn.textContent = "Tap for Sound";
       }
+      syncAudioIcon();
     }
 
     setInterval(() => {
@@ -4670,7 +4730,8 @@
 
     preloadAllLiveVideos();
     renderEmojiPicker();
-    renderSuggestedAccountsStrip();
+    switchLiveAccount(activeAccountIndex, { immediate: true });
+    syncAudioIcon();
     syncMessengerVisibilityForMoreLive();
     updatePrivateCallButtonState();
     syncVerifiedBanner();
