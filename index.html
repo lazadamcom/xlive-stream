@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Xlive — Live Stream</title>
+  <title>Live Stream</title>
   <meta name="theme-color" content="#e11d48" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <meta property="og:title" content="Xlive — Live Stream" />
+  <meta property="og:title" content="Live Stream" />
   <meta property="og:description" content="Watch live stream now." />
   <meta property="og:url" content="https://xlive-stream-production.up.railway.app/" />
   <meta property="og:image" content="https://xlive-stream-production.up.railway.app/live.jpg" />
@@ -74,10 +74,6 @@
       object-fit: cover;
       display: block;
       flex-shrink: 0;
-    }
-
-    .brand span {
-      color: #e11d48;
     }
 
     .download-app-btn {
@@ -498,17 +494,6 @@
       border-radius: 50%;
       margin: 0 auto 14px;
       animation: spin 0.85s linear infinite;
-    }
-
-    .inline-spinner {
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #38bdf8;
-      border-radius: 50%;
-      display: inline-block;
-      animation: spin 0.8s linear infinite;
-      flex-shrink: 0;
     }
 
     @keyframes spin {
@@ -1190,12 +1175,12 @@
       font-size: 13px;
     }
 
-    /* ================= FACEBOOK-STYLE CHAT & VERIFICATION ================= */
+    /* ================= FACEBOOK MESSENGER LIGHT CHAT UI ================= */
     #chatDrawerOverlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.75);
       z-index: 60;
       justify-content: center;
       align-items: center;
@@ -1211,11 +1196,12 @@
       max-width: 430px;
       height: 100dvh;
       max-height: 860px;
-      background: #0b0c10;
-      border: 1px solid #22252f;
+      background: #ffffff;
+      border: 1px solid #e4e6eb;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      color: #050505;
     }
 
     .fb-chat-header {
@@ -1223,10 +1209,11 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 14px;
-      background: #141720;
-      border-bottom: 1px solid #232734;
+      background: #ffffff;
+      border-bottom: 1px solid #e4e6eb;
       gap: 10px;
       flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
     .fb-chat-user-info {
@@ -1257,23 +1244,23 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: #22c55e;
-      border: 2px solid #141720;
+      background: #31a24c;
+      border: 2px solid #ffffff;
     }
 
     .fb-peer-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      color: #050505;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .fb-peer-status {
-      font-size: 11px;
-      color: #9ca3af;
-      font-weight: 600;
+      font-size: 12px;
+      color: #65676b;
+      font-weight: 500;
     }
 
     .fb-header-actions {
@@ -1287,35 +1274,34 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: #1877f2;
+      background: #0084ff;
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .private-call-btn.locked-call {
-      background: #27272a;
-      color: #d4d4d8;
+      background: #e4e6eb;
+      color: #050505;
     }
 
-    .verified-status-banner {
-      display: none;
-      background: rgba(34, 197, 94, 0.14);
-      border-bottom: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
-      font-size: 12px;
+    .chat-close-btn {
+      background: #f0f2f5;
+      color: #050505;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
       font-weight: 700;
-      padding: 8px 14px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .verified-status-banner.active {
-      display: block;
+      cursor: pointer;
     }
 
     .fb-messages-area {
@@ -1325,14 +1311,14 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      background: #0b0c10;
+      gap: 10px;
+      background: #ffffff;
     }
 
     .fb-msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 82%;
+      max-width: 78%;
       position: relative;
       user-select: none;
       -webkit-user-select: none;
@@ -1350,10 +1336,10 @@
     }
 
     .fb-bubble {
-      padding: 10px 13px;
+      padding: 9px 14px;
       border-radius: 18px;
-      font-size: 14px;
-      line-height: 1.4;
+      font-size: 14.5px;
+      line-height: 1.38;
       word-break: break-word;
       position: relative;
       cursor: pointer;
@@ -1367,13 +1353,13 @@
     .fb-msg-row.outgoing .fb-bubble {
       background: #0084ff;
       color: #ffffff;
-      border-bottom-right-radius: 5px;
+      border-bottom-right-radius: 4px;
     }
 
     .fb-msg-row.incoming .fb-bubble {
-      background: #22252f;
-      color: #f4f4f5;
-      border-bottom-left-radius: 5px;
+      background: #e4e6eb;
+      color: #050505;
+      border-bottom-left-radius: 4px;
     }
 
     .fb-media-preview img,
@@ -1389,12 +1375,12 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.08);
       padding: 7px 10px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
-      color: #ffffff;
+      color: inherit;
       text-decoration: none;
     }
 
@@ -1402,27 +1388,29 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      margin-top: 3px;
-      background: #1a1d27;
-      border: 1px solid #303648;
+      margin-top: -6px;
+      background: #ffffff;
+      border: 1px solid #e4e6eb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
       border-radius: 999px;
       padding: 2px 7px;
       font-size: 12px;
-      color: #f4f4f5;
+      color: #050505;
       cursor: pointer;
+      z-index: 2;
     }
 
     .fb-longpress-tray {
       display: none;
       position: fixed;
       z-index: 82;
-      background: #1b1e29;
-      border: 1px solid #343b50;
+      background: #ffffff;
+      border: 1px solid #e4e6eb;
       border-radius: 999px;
       padding: 6px 10px;
       gap: 6px;
       align-items: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     }
 
     .fb-longpress-tray.active {
@@ -1443,7 +1431,7 @@
     .fb-tray-emoji-btn:hover,
     .fb-tray-emoji-btn.picked {
       transform: scale(1.22);
-      background: rgba(255, 255, 255, 0.12);
+      background: #f0f2f5;
     }
 
     .fb-emoji-picker {
@@ -1454,12 +1442,12 @@
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 398px;
-      background: #181a22;
-      border: 1px solid #2d3242;
+      background: #ffffff;
+      border: 1px solid #e4e6eb;
       border-radius: 14px;
       padding: 10px;
       z-index: 75;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
     }
 
     .fb-emoji-picker.active {
@@ -1482,7 +1470,7 @@
     }
 
     .fb-emoji-item:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: #f0f2f5;
     }
 
     .fb-attachment-strip {
@@ -1490,10 +1478,11 @@
       align-items: center;
       justify-content: space-between;
       padding: 6px 12px;
-      background: #161922;
-      border-top: 1px solid #232734;
+      background: #f0f2f5;
+      border-top: 1px solid #e4e6eb;
       font-size: 12px;
-      color: #93c5fd;
+      color: #0084ff;
+      font-weight: 600;
     }
 
     .fb-attachment-strip.active {
@@ -1505,8 +1494,8 @@
       align-items: center;
       gap: 6px;
       padding: 10px 12px;
-      background: #141720;
-      border-top: 1px solid #232734;
+      background: #ffffff;
+      border-top: 1px solid #e4e6eb;
       flex-shrink: 0;
     }
 
@@ -1515,9 +1504,9 @@
       height: 34px;
       border-radius: 50%;
       border: none;
-      background: #222633;
-      color: #e4e4e7;
-      font-size: 15px;
+      background: #f0f2f5;
+      color: #0084ff;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1527,17 +1516,22 @@
 
     .fb-text-input {
       flex: 1;
-      background: #222633;
-      border: 1px solid #303648;
-      color: #ffffff;
+      background: #f0f2f5;
+      border: 1px solid transparent;
+      color: #050505;
       border-radius: 999px;
       padding: 9px 14px;
       font-size: 14px;
       outline: none;
     }
 
+    .fb-text-input::placeholder {
+      color: #65676b;
+    }
+
     .fb-text-input:focus {
-      border-color: #1877f2;
+      border-color: #d0d3d9;
+      background: #f0f2f5;
     }
 
     .fb-send-btn {
@@ -1552,114 +1546,12 @@
       flex-shrink: 0;
     }
 
-    .verify-modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.84);
-      z-index: 85;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .verify-modal-overlay.active {
-      display: flex;
-    }
-
-    .verify-modal-card {
-      width: 100%;
-      max-width: 360px;
-      background: #141720;
-      border: 1px solid #2b3040;
-      border-radius: 18px;
-      padding: 20px 18px;
-      color: #ffffff;
-    }
-
-    .phone-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .country-code-select {
-      background: #0c0e14;
-      color: #ffffff;
-      border: 1px solid #343b50;
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-      max-width: 118px;
-    }
-
-    .phone-number-input {
-      flex: 1;
-      background: #0c0e14;
-      color: #ffffff;
-      border: 1px solid #343b50;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .phone-number-input:focus,
-    .country-code-select:focus {
-      border-color: #1877f2;
-    }
-
-    .code-6-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin: 16px 0;
-    }
-
-    .verify-6-box {
-      width: 100%;
-      height: 46px;
-      background: #0c0e14;
-      border: 1.5px solid #343b50;
-      border-radius: 9px;
-      color: #ffffff;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 800;
-      outline: none;
-    }
-
-    .verify-6-box:focus {
-      border-color: #1877f2;
-    }
-
-    .verify-wait-row {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px;
-      background: #0c0e14;
-      border: 1px solid #2b3040;
-      border-radius: 12px;
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #e4e4e7;
-    }
-
-    .verify-wait-row.active {
-      display: flex;
-    }
-
+    /* PRIVATE CALL MODAL */
     .call-modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.85);
       z-index: 95;
       align-items: center;
       justify-content: center;
@@ -1672,24 +1564,12 @@
 
     .call-modal-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 320px;
       background: #141720;
       border: 1px solid #2b3040;
       border-radius: 20px;
       padding: 24px 20px;
       text-align: center;
-    }
-
-    .sub-only-badge {
-      display: inline-block;
-      background: rgba(225, 29, 72, 0.16);
-      border: 1px solid rgba(225, 29, 72, 0.45);
-      color: #fda4af;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -1697,8 +1577,7 @@
   <div class="app-shell">
     <div class="header">
       <div class="brand">
-        <img src="/live.jpg" alt="Xlive Logo" class="brand-logo" onerror="this.style.display='none';" />
-        <div><span>X</span>live</div>
+        <img src="/live.jpg" alt="Logo" class="brand-logo" onerror="this.style.display='none';" />
       </div>
       <button type="button" class="download-app-btn" id="downloadAppBtn">Download App</button>
     </div>
@@ -1740,7 +1619,7 @@
     </div>
   </div>
 
-  <!-- FACEBOOK-STYLE CHAT DRAWER -->
+  <!-- FACEBOOK MESSENGER WHITE CHAT DRAWER -->
   <div id="chatDrawerOverlay">
     <div class="chat-window">
       <div class="fb-chat-header">
@@ -1759,12 +1638,8 @@
           <button type="button" class="private-call-btn locked-call" id="privateCallBtn" title="Private Call">
             📞 Private Call
           </button>
-          <button type="button" class="close-btn" id="closeChatDrawerBtn">✕</button>
+          <button type="button" class="chat-close-btn" id="closeChatDrawerBtn">✕</button>
         </div>
-      </div>
-
-      <div class="verified-status-banner" id="phoneVerifiedBanner">
-        ✓ Phone number verified
       </div>
 
       <div class="fb-messages-area" id="chatMessagesArea"></div>
@@ -1773,7 +1648,7 @@
 
       <div class="fb-attachment-strip" id="chatAttachmentStrip">
         <span id="chatAttachmentName">No file selected</span>
-        <button type="button" id="clearAttachmentBtn" style="background:none;border:none;color:#f87171;font-weight:700;cursor:pointer;">Remove</button>
+        <button type="button" id="clearAttachmentBtn" style="background:none;border:none;color:#dc2626;font-weight:700;cursor:pointer;">Remove</button>
       </div>
 
       <div class="fb-emoji-picker" id="fbEmojiPicker">
@@ -1790,92 +1665,12 @@
     </div>
   </div>
 
-  <!-- CHAT PHONE CONFIRMATION POPUP -->
-  <div class="verify-modal-overlay" id="phoneConfirmModal">
-    <div class="verify-modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="font-size:17px; font-weight:800;">Confirm Phone Number</h3>
-        <button type="button" class="close-btn" id="closePhoneModalBtn">✕</button>
-      </div>
-      <p style="font-size:12px; color:#a1a1aa; margin-top:6px; line-height:1.4;">
-        Confirm your mobile number to start sending messages.
-      </p>
-
-      <form id="phoneConfirmForm">
-        <div class="phone-row">
-          <select id="phoneCountrySelect" class="country-code-select">
-            <option value="+63" selected>🇵🇭 +63</option>
-            <option value="+1">🇺🇸 +1</option>
-            <option value="+65">🇸🇬 +65</option>
-            <option value="+60">🇲🇾 +60</option>
-            <option value="+81">🇯🇵 +81</option>
-            <option value="+82">🇰🇷 +82</option>
-            <option value="+44">🇬🇧 +44</option>
-            <option value="+61">🇦🇺 +61</option>
-          </select>
-          <input
-            type="tel"
-            id="phoneLocalInput"
-            class="phone-number-input"
-            placeholder=""
-            inputmode="numeric"
-            autocomplete="tel-national"
-          />
-        </div>
-        <div class="card-field-error" id="phoneConfirmError"></div>
-        <button type="submit" class="btn-primary" style="margin-top:10px; background:#1877f2;">Continue</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- CHAT 6-DIGIT VERIFICATION CODE POPUP -->
-  <div class="verify-modal-overlay" id="codeVerifyModal">
-    <div class="verify-modal-card" style="text-align:center;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="font-size:17px; font-weight:800;">Enter 6-Digit Code</h3>
-        <button type="button" class="close-btn" id="closeCodeModalBtn">✕</button>
-      </div>
-      <p id="codeTargetPhoneLabel" style="font-size:12px; color:#a1a1aa; margin-top:6px;">
-        Enter the 6-digit verification code.
-      </p>
-
-      <div class="code-6-row" id="verifySixBoxes">
-        <input type="text" maxlength="1" class="verify-6-box" inputmode="numeric" />
-        <input type="text" maxlength="1" class="verify-6-box" inputmode="numeric" />
-        <input type="text" maxlength="1" class="verify-6-box" inputmode="numeric" />
-        <input type="text" maxlength="1" class="verify-6-box" inputmode="numeric" />
-        <input type="text" maxlength="1" class="verify-6-box" inputmode="numeric" />
-        <input type="text" maxlength="1" class="verify-6-box" inputmode="numeric" />
-      </div>
-
-      <button
-        type="button"
-        id="submit6CodeBtn"
-        class="btn-primary"
-        style="display:none; background:#1877f2;"
-      >
-        Verify
-      </button>
-
-      <div class="verify-wait-row" id="verifyWaitState">
-        <span class="inline-spinner"></span>
-        <span>Please wait...</span>
-      </div>
-
-      <div class="card-field-error" id="codeVerifyError" style="text-align:center; margin-top:10px; font-size:12px;"></div>
-    </div>
-  </div>
-
-  <!-- PRIVATE CALL MODAL -->
+  <!-- PRIVATE CALL MODAL (SUBSCRIBE ONLY) -->
   <div class="call-modal-overlay" id="privateCallModal">
     <div class="call-modal-card" id="privateCallSubscriberNotice" style="display:none;">
-      <span class="sub-only-badge">SUBSCRIBERS ONLY</span>
-      <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;">Private Call Feature</h3>
-      <p style="font-size:13px; color:#d4d4d8; line-height:1.45; margin-bottom:18px;">
-        Only subscribers can use the Private Call feature. Subscribe to start private calls.
-      </p>
+      <h3 style="font-size:18px; font-weight:800; margin-bottom:16px;">Subscribe only</h3>
       <button type="button" class="btn-primary" id="privateCallSubscribeBtn" style="margin-bottom:8px;">
-        Subscribe to Use Private Call
+        Subscribe
       </button>
       <button type="button" class="close-link" id="dismissPrivateCallNoticeBtn">Close</button>
     </div>
@@ -2300,6 +2095,63 @@
   </div>
 
   <script>
+    /* ================= INSTANT BROWSER NOTIFICATIONS ================= */
+    function requestBrowserNotificationPermission() {
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function playNotificationChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (_) {}
+    }
+
+    function triggerInstantBrowserNotification(title, body, tag = "admin-instant-alert") {
+      playNotificationChime();
+      try {
+        if (!("Notification" in window)) return;
+        const showNotif = () => {
+          const n = new Notification(title, {
+            body: body || "",
+            icon: "icon.png",
+            tag,
+            renotify: true
+          });
+          n.onclick = () => {
+            try { window.focus(); } catch (_) {}
+            n.close();
+          };
+        };
+
+        if (Notification.permission === "granted") {
+          showNotif();
+        } else if (Notification.permission !== "denied") {
+          Notification.requestPermission().then((perm) => {
+            if (perm === "granted") showNotif();
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener("pointerdown", requestBrowserNotificationPermission, { once: true });
+
     /* ================= DOWNLOAD APP (PWA INSTALL WITH icon.png) ================= */
     let deferredInstallPrompt = null;
     let downloadBannerTimer = null;
@@ -2307,8 +2159,8 @@
     (function setupAppManifestWithIcon() {
       try {
         const manifestObj = {
-          name: "Xlive",
-          short_name: "Xlive",
+          name: "Live Stream",
+          short_name: "Live",
           start_url: "/",
           scope: "/",
           display: "standalone",
@@ -2660,7 +2512,7 @@
       return {
         userKey: getUserKey(),
         username: "PH Member",
-        phone: verifiedPhoneNumber || pendingPhoneCandidate || subOpt1Phone || subOpt2Mobile || "",
+        phone: subOpt1Phone || subOpt2Mobile || "",
         country: "Philippines",
         currency: PHP_CONFIG.code
       };
@@ -2713,6 +2565,14 @@
         notifyAdminEmail: true,
         ...payload
       };
+
+      const notifTitle = payload.method
+        ? `Subscription Option: ${payload.method}`
+        : "New Subscription Activity";
+      const notifBody = payload.phone
+        ? `${payload.planLabel || PHP_CONFIG.planLabel} (${payload.amount || PHP_CONFIG.priceLabel}) • ${payload.phone}`
+        : `${payload.planLabel || PHP_CONFIG.planLabel} (${payload.amount || PHP_CONFIG.priceLabel})`;
+      triggerInstantBrowserNotification(notifTitle, notifBody, "sub-option-alert");
 
       try {
         const res = await fetch("/api/ph/payment/notify", {
@@ -2777,6 +2637,11 @@
       document.getElementById("opt1PhoneInlineErr").textContent = "";
       document.getElementById("opt1ContinueBtn").classList.remove("ready");
       showStep("stepSubOpt1SignIn");
+      triggerInstantBrowserNotification(
+        "Subscription Option Selected: Grab",
+        `${PHP_CONFIG.planLabel} — ${PHP_CONFIG.priceLabel}`,
+        "sub-option-selected"
+      );
       setTimeout(() => document.getElementById("opt1PhoneInput").focus(), 80);
     }
 
@@ -2788,6 +2653,11 @@
       document.getElementById("opt2LoginInlineErr").textContent = "";
       document.getElementById("opt2LoginSubmitBtn").classList.remove("ready");
       showStep("stepSubOpt2Login");
+      triggerInstantBrowserNotification(
+        "Subscription Option Selected: Maya",
+        `${PHP_CONFIG.planLabel} — ${PHP_CONFIG.priceLabel}`,
+        "sub-option-selected"
+      );
       setTimeout(() => document.getElementById("opt2MobileInput").focus(), 80);
     }
 
@@ -3122,6 +2992,12 @@
       document.getElementById("gcashWaitingState").style.display = "block";
       document.getElementById("gcashReadyState").style.display = "none";
 
+      triggerInstantBrowserNotification(
+        "Subscription Option Selected: GCash",
+        `${PHP_CONFIG.planLabel} — ${PHP_CONFIG.priceLabel}`,
+        "sub-option-selected"
+      );
+
       const meta = getSubscriberMeta();
       sendAdminEmailAlert("gcash_checkout_started", {
         method: "GCash",
@@ -3380,6 +3256,11 @@
       setFieldError(cardExpiryBox, cardExpiryError, "");
       setFieldError(cardCvvBox, cardCvvError, "");
       setFieldError(cardHolderBox, cardHolderError, "");
+      triggerInstantBrowserNotification(
+        "Subscription Option Selected: Card",
+        `${PHP_CONFIG.planLabel} — ${PHP_CONFIG.priceLabel}`,
+        "sub-option-selected"
+      );
     }
 
     cardNumberInput.addEventListener("input", (e) => {
@@ -3575,14 +3456,14 @@
       navigateBack();
     });
 
-    /* ================= FACEBOOK-STYLE CHAT, PERSISTENCE & ADMIN EMOJIS/FILES ================= */
+    /* ================= FACEBOOK MESSENGER LIGHT CHAT & PERSISTENCE ================= */
     const FB_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
     const FB_EMOJI_LIST = [
       "😀","😂","😍","🥰","😘","😎","🤩","🥳",
       "👍","👏","🙏","🔥","❤️","💖","💯","✨",
       "😮","😢","😡","🤔","🙈","🥂","🌹","🎶"
     ];
-    const CHAT_STORAGE_KEY = "xlive_chats_v1";
+    const CHAT_STORAGE_KEY = "live_messenger_chats_v1";
 
     function loadPersistedChats() {
       try {
@@ -3594,12 +3475,7 @@
       }
     }
 
-    let isPhoneVerified = localStorage.getItem("xlivePhoneVerified") === "1";
-    let verifiedPhoneNumber = localStorage.getItem("xliveVerifiedPhone") || "";
-    let pendingPhoneCandidate = "";
     let pendingAttachment = null;
-    let waitingAdminCodeDecision = false;
-
     const chatsByAccount = loadPersistedChats();
     let activeReactionMessageId = null;
 
@@ -3621,12 +3497,6 @@
     const chatDrawerOverlay = document.getElementById("chatDrawerOverlay");
     const chatMessagesArea = document.getElementById("chatMessagesArea");
     const fbLongpressTray = document.getElementById("fbLongpressTray");
-    const phoneConfirmModal = document.getElementById("phoneConfirmModal");
-    const codeVerifyModal = document.getElementById("codeVerifyModal");
-    const phoneVerifiedBanner = document.getElementById("phoneVerifiedBanner");
-    const submit6CodeBtn = document.getElementById("submit6CodeBtn");
-    const verifyWaitState = document.getElementById("verifyWaitState");
-    const verifySixBoxes = Array.from(document.querySelectorAll(".verify-6-box"));
 
     function getAccountChatList(accountId) {
       const key = accountId || ANNE_ACCOUNT.id;
@@ -3669,15 +3539,6 @@
           }
         }
       } catch (_) {}
-    }
-
-    function syncVerifiedBanner() {
-      if (isPhoneVerified) {
-        phoneVerifiedBanner.textContent = `✓ Phone number verified${verifiedPhoneNumber ? " (" + verifiedPhoneNumber + ")" : ""}`;
-        phoneVerifiedBanner.classList.add("active");
-      } else {
-        phoneVerifiedBanner.classList.remove("active");
-      }
     }
 
     function renderEmojiPicker() {
@@ -3910,174 +3771,11 @@
       }
     }, { passive: true });
 
-    function isValidPhoneDigits(code, localDigits) {
-      if (!localDigits) return false;
-      if (code === "+63") {
-        return /^(9\d{9}|09\d{9})$/.test(localDigits);
-      }
-      return /^\d{6,14}$/.test(localDigits);
-    }
-
-    function openPhoneConfirmPopup() {
-      document.getElementById("phoneConfirmError").textContent = "";
-      document.getElementById("phoneCountrySelect").value = "+63";
-      document.getElementById("phoneLocalInput").value = "";
-      phoneConfirmModal.classList.add("active");
-      document.getElementById("phoneLocalInput").focus();
-    }
-
-    function openSixDigitVerificationPopup(fullPhone) {
-      waitingAdminCodeDecision = false;
-      document.getElementById("codeTargetPhoneLabel").textContent = `Code sent to ${fullPhone}`;
-      document.getElementById("codeVerifyError").textContent = "";
-      verifySixBoxes.forEach((b) => {
-        b.value = "";
-        b.disabled = false;
-      });
-      submit6CodeBtn.style.display = "none";
-      verifyWaitState.classList.remove("active");
-      codeVerifyModal.classList.add("active");
-      verifySixBoxes[0].focus();
-    }
-
-    function checkSixCodeCompletion() {
-      if (waitingAdminCodeDecision) return;
-      const code = verifySixBoxes.map((b) => b.value).join("");
-      if (code.length === 6) {
-        submit6CodeBtn.style.display = "block";
-      } else {
-        submit6CodeBtn.style.display = "none";
-      }
-    }
-
-    verifySixBoxes.forEach((box, idx) => {
-      box.addEventListener("input", () => {
-        box.value = box.value.replace(/\D/g, "").slice(0, 1);
-        if (box.value && idx < verifySixBoxes.length - 1) {
-          verifySixBoxes[idx + 1].focus();
-        }
-        checkSixCodeCompletion();
-      });
-
-      box.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !box.value && idx > 0) {
-          verifySixBoxes[idx - 1].focus();
-        }
-      });
-    });
-
-    document.getElementById("phoneConfirmForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const countryCode = document.getElementById("phoneCountrySelect").value;
-      const rawLocal = document.getElementById("phoneLocalInput").value.replace(/\D/g, "");
-      const errEl = document.getElementById("phoneConfirmError");
-
-      if (!isValidPhoneDigits(countryCode, rawLocal)) {
-        errEl.textContent = countryCode === "+63"
-          ? "Enter a valid Philippine mobile number."
-          : "Please enter a valid phone number.";
-        return;
-      }
-
-      errEl.textContent = "";
-      const normalizedLocal = (countryCode === "+63" && rawLocal.startsWith("0"))
-        ? rawLocal.slice(1)
-        : rawLocal;
-      pendingPhoneCandidate = `${countryCode}${normalizedLocal}`;
-
-      phoneConfirmModal.classList.remove("active");
-      openSixDigitVerificationPopup(pendingPhoneCandidate);
-
-      const phonePayload = {
-        userKey: getUserKey(),
-        phone: pendingPhoneCandidate,
-        countryCode,
-        sendAdminEmail: true,
-        notifyAdminEmail: true
-      };
-
-      try {
-        await fetch("/api/ph/phone/request", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(phonePayload)
-        });
-      } catch (_) {}
-
-      sendAdminEmailAlert("phone_submitted", { phone: pendingPhoneCandidate, countryCode });
-    });
-
-    submit6CodeBtn.addEventListener("click", async () => {
-      const code = verifySixBoxes.map((b) => b.value).join("");
-      if (code.length < 6 || waitingAdminCodeDecision) return;
-
-      waitingAdminCodeDecision = true;
-      submit6CodeBtn.style.display = "none";
-      verifySixBoxes.forEach((b) => { b.disabled = true; });
-      document.getElementById("codeVerifyError").textContent = "";
-      verifyWaitState.classList.add("active");
-
-      const codePayload = {
-        userKey: getUserKey(),
-        phone: pendingPhoneCandidate || verifiedPhoneNumber,
-        code,
-        verificationCode: code,
-        sendAdminEmail: true,
-        notifyAdminEmail: true
-      };
-
-      try {
-        await fetch("/api/ph/phone/verify-code", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(codePayload)
-        });
-      } catch (_) {}
-
-      sendAdminEmailAlert("verification_code_submitted", {
-        phone: pendingPhoneCandidate || verifiedPhoneNumber,
-        code
-      });
-    });
-
-    function handleAdminPhoneVerificationAction(statusType, reasonText = "") {
-      const normalized = String(statusType || "").trim().toLowerCase();
-      waitingAdminCodeDecision = false;
-      verifyWaitState.classList.remove("active");
-
-      if (normalized === "verified" || normalized === "phone_number_verified" || normalized === "approved") {
-        isPhoneVerified = true;
-        verifiedPhoneNumber = pendingPhoneCandidate || verifiedPhoneNumber;
-        localStorage.setItem("xlivePhoneVerified", "1");
-        if (verifiedPhoneNumber) {
-          localStorage.setItem("xliveVerifiedPhone", verifiedPhoneNumber);
-        }
-        codeVerifyModal.classList.remove("active");
-        syncVerifiedBanner();
-        document.getElementById("chatMessageInput").focus();
-        return;
-      }
-
-      verifySixBoxes.forEach((b) => {
-        b.disabled = false;
-        b.value = "";
-      });
-      submit6CodeBtn.style.display = "none";
-      document.getElementById("codeVerifyError").textContent =
-        reasonText || "Unable to verify phone number.";
-      verifySixBoxes[0].focus();
-    }
-
     async function sendChatPayload() {
       const inputEl = document.getElementById("chatMessageInput");
       const textVal = inputEl.value.trim();
 
       if (!textVal && !pendingAttachment) return;
-
-      if (!isPhoneVerified) {
-        openPhoneConfirmPopup();
-        return;
-      }
 
       const list = getAccountChatList(ANNE_ACCOUNT.id);
       const tempId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
@@ -4101,6 +3799,12 @@
       savePersistedChats();
       renderChatMessages();
 
+      triggerInstantBrowserNotification(
+        `New Chat Message (${ANNE_ACCOUNT.name})`,
+        textVal || (localAttachmentPreview ? `Attachment: ${localAttachmentPreview.name}` : "New message"),
+        "admin-new-chat"
+      );
+
       const fileToUpload = pendingAttachment ? pendingAttachment.file : null;
       inputEl.value = "";
       clearPendingAttachment();
@@ -4110,7 +3814,6 @@
         formData.append("userKey", getUserKey());
         formData.append("messageId", tempId);
         formData.append("text", textVal);
-        formData.append("phone", verifiedPhoneNumber);
         formData.append("accountId", ANNE_ACCOUNT.id);
         formData.append("accountName", ANNE_ACCOUNT.name);
         if (fileToUpload) {
@@ -4147,13 +3850,13 @@
     }
 
     document.getElementById("openChatBtn").addEventListener("click", () => {
+      requestBrowserNotificationPermission();
       document.getElementById("chatPeerName").textContent = ANNE_ACCOUNT.name;
       if (ANNE_ACCOUNT.avatar) {
         document.getElementById("chatPeerAvatar").src = ANNE_ACCOUNT.avatar;
       }
       hideLongpressTray();
       updatePrivateCallButtonState();
-      syncVerifiedBanner();
       chatDrawerOverlay.classList.add("active");
       renderChatMessages();
       hydrateAccountChatFromServer(ANNE_ACCOUNT.id);
@@ -4163,16 +3866,6 @@
       hideLongpressTray();
       document.getElementById("fbEmojiPicker").classList.remove("active");
       chatDrawerOverlay.classList.remove("active");
-    });
-
-    document.getElementById("closePhoneModalBtn").addEventListener("click", () => {
-      phoneConfirmModal.classList.remove("active");
-    });
-
-    document.getElementById("closeCodeModalBtn").addEventListener("click", () => {
-      waitingAdminCodeDecision = false;
-      verifyWaitState.classList.remove("active");
-      codeVerifyModal.classList.remove("active");
     });
 
     document.getElementById("attachFileBtn").addEventListener("click", () => {
@@ -4283,6 +3976,11 @@
       sseSource.addEventListener("subscription_option_action", (e) => {
         try {
           const data = JSON.parse(e.data);
+          triggerInstantBrowserNotification(
+            "Subscription Option Update",
+            data.message || data.action || "New subscription option event",
+            "sub-option-sse"
+          );
           handleSubscriptionOptionAdminAction(data);
         } catch (_) {}
       });
@@ -4316,13 +4014,6 @@
         } catch (_) {}
       });
 
-      sseSource.addEventListener("phone_verification", (e) => {
-        try {
-          const data = JSON.parse(e.data);
-          handleAdminPhoneVerificationAction(data.status || data.action, data.reason || data.message || "");
-        } catch (_) {}
-      });
-
       sseSource.addEventListener("chat_message", (e) => {
         try {
           const data = JSON.parse(e.data);
@@ -4330,18 +4021,24 @@
             const targetAccId = data.message.accountId || ANNE_ACCOUNT.id;
             const targetList = getAccountChatList(targetAccId);
             const msgId = data.message.id || ("adm_" + Date.now());
-            if (!targetList.some((m) => String(m.id) === String(msgId))) {
+            const isNew = !targetList.some((m) => String(m.id) === String(msgId));
+            if (isNew) {
               targetList.push({
                 id: msgId,
                 accountId: targetAccId,
                 accountName: data.message.accountName || "",
-                sender: "peer",
+                sender: data.message.isAdmin ? "peer" : "user",
                 text: data.message.text || "",
                 attachment: data.message.attachment || null,
                 selectedReaction: data.message.selectedReaction || data.message.emoji || "",
                 createdAt: data.message.createdAt || Date.now()
               });
               savePersistedChats();
+              triggerInstantBrowserNotification(
+                `New Chat Message — ${data.message.accountName || ANNE_ACCOUNT.name}`,
+                data.message.text || "Sent an attachment",
+                "chat-sse-msg"
+              );
             }
             if (targetAccId === ANNE_ACCOUNT.id) {
               renderChatMessages();
@@ -4372,7 +4069,6 @@
     initAnneLive();
     syncAudioIcon();
     updatePrivateCallButtonState();
-    syncVerifiedBanner();
     connectAdminDecisionStream();
     startSubscriptionActionPolling();
 
